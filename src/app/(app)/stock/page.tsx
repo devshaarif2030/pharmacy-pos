@@ -52,13 +52,13 @@ export default async function StockPage({ searchParams }: { searchParams: SP }) 
               <Link key={t.v} href={qs({ show: t.v })} className={`rounded-md px-3 py-1.5 text-xs font-medium ${show === t.v ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"}`}>{t.label}</Link>
             ))}
           </div>
-          <form className="ml-auto flex flex-wrap gap-2" action="/stock">
+          <form className="flex w-full flex-wrap gap-2 xl:ml-auto xl:w-auto" action="/stock">
             <input type="hidden" name="show" value={show} />
-            <div className="relative">
+            <div className="relative min-w-48 flex-1">
               <IconSearch className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted" />
-              <input name="q" defaultValue={q} placeholder="Search name or generic" className={`${input} w-56 pl-8`} />
+              <input name="q" defaultValue={q} placeholder="Search name or generic" className={`${input} pl-8`} />
             </div>
-            <select name="cat" defaultValue={cat} className={`${input} w-40`}>
+            <select name="cat" defaultValue={cat} className={`${input} w-auto`}>
               <option value="">All categories</option>
               {cats.map((c) => <option key={c}>{c}</option>)}
             </select>
@@ -95,7 +95,7 @@ export default async function StockPage({ searchParams }: { searchParams: SP }) 
                       <td className={`${td} num text-right text-muted`}>{cover === null ? "-" : `${cover} d`}</td>
                       <td className={td}>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {i.expired_qty > 0 && <ExpiryChip expiry="1970-01-01" />}
+                          {i.expired_qty > 0 && <span className="num inline-flex items-center gap-1.5 rounded-full bg-expired-soft px-2 py-0.5 text-xs font-medium text-expired"><span className="h-1.5 w-1.5 rounded-full bg-expired" />{i.expired_qty} expired</span>}
                           {i.next_expiry ? <ExpiryChip expiry={i.next_expiry} today={today} /> : <span className="text-xs text-muted">No stock</span>}
                           {needsReorder(i) && <LowChip />}
                         </div>
