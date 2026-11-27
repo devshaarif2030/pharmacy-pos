@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/* Design: "dispensary ledger". Warm paper, deep pine ink, mono numbers.
+   Status colours carry meaning everywhere: expired, 30, 60, 90 days, ok. */
+@theme inline {
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+
+  --color-paper: #f4f1ea;
+  --color-card: #fffdf8;
+  --color-line: #e3ddd0;
+  --color-ink: #13201c;
+  --color-muted: #5d6a64;
+  --color-pine: #0f2b25;
+  --color-pine-2: #173a32;
+  --color-leaf: #1d7a52;
+  --color-leaf-soft: #dcefe4;
+  --color-mint: #9fe0bd;
+
+  --color-expired: #b42318;
+  --color-expired-soft: #fbe3df;
+  --color-d30: #c2560c;
+  --color-d30-soft: #fdebd9;
+  --color-d60: #a87a10;
+  --color-d60-soft: #f8efcf;
+  --color-d90: #5f7a1f;
+  --color-d90-soft: #ecf2d8;
+}
+
+html { color-scheme: light; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-feature-settings: "ss02";
+}
+
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* faint ruled-ledger texture for the login panel and empty states */
+.ledger {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgb(255 255 255 / 0.06) 31px 32px);
+}
+
+.demo-stripe {
+  background: repeating-linear-gradient(-45deg, #13201c 0 10px, #1b2d28 10px 20px);
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .print-full { margin: 0 !important; padding: 0 !important; }
+}
