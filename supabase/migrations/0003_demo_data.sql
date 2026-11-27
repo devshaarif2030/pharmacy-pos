@@ -1,9 +1,14 @@
 -- DEMO data. Every item, supplier, batch and number below is fictional.
--- reset_demo() wipes stock data and rebuilds it relative to today, so the
--- dashboard always shows expired, expiring and low-stock states.
--- It runs nightly with pg_cron. Only the database owner can call it.
+--
+-- seed_demo()  inserts the demo clinic relative to today (40 items, 3 suppliers,
+--              60 days of FEFO dispensing, expired / short-dated / low-stock states).
+-- reset_demo() wipes stock data and calls seed_demo(). pg_cron runs it nightly at 03:00 UTC.
+-- Both are callable only by the database owner.
+--
+-- Run once in the Supabase SQL editor after 0001 and 0002, and after creating the two
+-- demo users (see README).
 
-create or replace function public.reset_demo() returns void
+create or replace function public.seed_demo() returns void
 language plpgsql security definer set search_path = public as $$
 declare
   v_staff uuid := (select id from public.profiles where role = 'staff' order by created_at limit 1);
@@ -13,6 +18,7 @@ declare
   it jsonb; bt jsonb;
   d int; v_day timestamptz; v_need int; v_take int;
   r record;
+  v_sup uuid; v_cost numeric; n int;
   v_items jsonb := '[
     ["Paracetamol","Paracetamol","tablet","500 mg","tablet","Analgesic",400,1000,1,38,[[-6,60,95,0.02],[24,300,70,0.02],[210,1000,20,0.02]]],
     ["Ibuprofen","Ibuprofen","tablet","400 mg","tablet","Analgesic",300,600,1,22,[[150,500,40,0.04]]],
@@ -59,9 +65,7 @@ begin
   if v_staff is null then v_staff := v_admin; end if;
   perform setseed(0.42);
 
-  truncate public.movements, public.batches restart identity;
-  delete from public.items;
-  delete from public.suppliers;
+  if exists (select 1 from public.items) then raise exception 'Items already exist. Use reset_demo().'; end if;
 
   insert into public.suppliers (name, contact_name, phone, email, lead_time_days) values
     ('Northgate Medical Supplies (DEMO)', 'A. Rahman', '+1 555 0100', 'orders@northgate.example', 5) returning id into s1;
@@ -121,26 +125,72 @@ begin
     insert into public.movements (type, item_id, batch_id, qty, qty_after, reason, note, user_id, created_at)
     values ('adjust', r.item_id, r.id, -2, r.qty_remaining - 2, 'damaged', 'Bags punctured in delivery (DEMO)', v_staff, now() - interval '3 days');
   end if;
+
+  -- Deliveries received this morning, some short-dated, so the dashboard shows 30/60/90-day states.
+  perform setseed(0.7);
+  n := 0;
+  for r in select * from (values
+    ('Povidone-iodine',18,20),('IV cannula',420,100),('Metformin',140,800),('Ibuprofen',330,600),
+    ('Atorvastatin',290,400),('Hydrocortisone cream',45,20),('Ferrous sulfate',380,300),('Surgical gloves',600,1000),
+    ('Salbutamol inhaler',75,30),('Insulin glargine',26,20),('Azithromycin',52,150),('Amoxicillin oral suspension',21,40),
+    ('Lidocaine',88,40),('Crepe bandage',640,60)) t(name, exp_days, qty)
+  loop
+    select id, preferred_supplier_id into v_item, v_sup from public.items where name = r.name limit 1;
+    select unit_cost into v_cost from public.batches where item_id = v_item order by received_at desc limit 1;
+    n := n + 1;
+    v_day := current_date + time '08:30' + make_interval(mins => n * 6);
+    insert into public.batches (item_id, batch_no, expiry_date, qty_received, qty_remaining, unit_cost, supplier_id, received_at)
+    values (v_item, upper(substr((select generic_name from public.items where id = v_item), 1, 3)) || '-' || to_char(current_date, 'YYMM') || '-' || lpad((floor(random()*900)+100)::text, 3, '0'),
+            current_date + r.exp_days, r.qty, r.qty, coalesce(v_cost, 0), v_sup, v_day)
+    returning id into v_batch;
+    insert into public.movements (type, item_id, batch_id, qty, qty_after, reason, note, user_id, created_at)
+    values ('in', v_item, v_batch, r.qty, r.qty, 'received',
+            case when r.exp_days <= 30 then 'Short-dated stock from supplier (DEMO)' else 'Weekly delivery (DEMO)' end, v_staff, v_day);
+  end loop;
+
+  -- Old batches that expired before anyone dispensed from them in the last 60 days.
+  for r in select * from (values
+    ('Clotrimazole cream',-16,20,6),('Normal saline',-21,40,9),('Vitamin D3',-26,300,80),
+    ('Diclofenac gel',-28,25,4),('Pregnancy test',-30,40,12)) t(name, exp_days, qty, left_qty)
+  loop
+    select id, preferred_supplier_id into v_item, v_sup from public.items where name = r.name limit 1;
+    select unit_cost into v_cost from public.batches where item_id = v_item order by received_at desc limit 1;
+    v_day := current_date - 200 + time '10:00';
+    insert into public.batches (item_id, batch_no, expiry_date, qty_received, qty_remaining, unit_cost, supplier_id, received_at)
+    values (v_item, upper(substr((select generic_name from public.items where id = v_item), 1, 3)) || '-' || to_char(v_day, 'YYMM') || '-' || lpad((floor(random()*900)+100)::text, 3, '0'),
+            current_date + r.exp_days, r.qty, r.left_qty, coalesce(v_cost, 0), v_sup, v_day)
+    returning id into v_batch;
+    insert into public.movements (type, item_id, batch_id, qty, qty_after, reason, note, user_id, created_at) values
+      ('in', v_item, v_batch, r.qty, r.qty, 'received', 'Opening stock (DEMO)', v_staff, v_day),
+      ('out', v_item, v_batch, -(r.qty - r.left_qty), r.left_qty, 'dispensed', null, v_staff, v_day + interval '45 days');
+  end loop;
 end $$;
 
-revoke execute on function public.reset_demo() from public, anon, authenticated;
+create or replace function public.reset_demo() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  truncate public.movements, public.batches restart identity;
+  delete from public.items;
+  delete from public.suppliers;
+  perform public.seed_demo();
+end $$;
 
--- Demo accounts cannot change their password, so the one-click demo login keeps working.
+revoke execute on function public.seed_demo(), public.reset_demo() from public, anon, authenticated;
+
+-- Demo accounts cannot change their password or email through the API,
+-- so the one-click demo login keeps working.
 create or replace function public.protect_demo_users() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if old.email like '%@demo.clinic-stock.app' and new.encrypted_password is distinct from old.encrypted_password
-     and session_user = 'supabase_auth_admin' then
-    raise exception 'Demo accounts cannot change password';
-  end if;
-  if old.email like '%@demo.clinic-stock.app' and new.email is distinct from old.email
-     and session_user = 'supabase_auth_admin' then
-    raise exception 'Demo accounts cannot change email';
+  if old.email like '%@demo.clinic-stock.app' and session_user = 'supabase_auth_admin'
+     and (new.encrypted_password is distinct from old.encrypted_password or new.email is distinct from old.email) then
+    raise exception 'Demo accounts cannot change password or email';
   end if;
   return new;
 end $$;
 revoke execute on function public.protect_demo_users from public, anon, authenticated;
 
+drop trigger if exists protect_demo_users on auth.users;
 create trigger protect_demo_users before update on auth.users
 for each row execute function public.protect_demo_users();
 
