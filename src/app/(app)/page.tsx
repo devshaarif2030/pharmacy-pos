@@ -57,7 +57,7 @@ export default async function Dashboard() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="text-[15px] text-white/70">Usable stock value · at cost</div>
-              <div className="display mt-3 text-6xl">{money(usableValue)}</div>
+              <div className="display mt-4 text-7xl">{money(usableValue)}</div>
               <div className="mt-3 text-[15px] text-white/60">
                 {num(items.length)} items &nbsp;·&nbsp; Avg <span className="text-white">{num(Math.round(dispensed30 / 30))}</span> units dispensed / day
               </div>
