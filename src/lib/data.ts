@@ -78,7 +78,7 @@ export async function getBatchesByIds(ids: string[]) {
 /** Units dispensed per day for the last `days` days (UTC), oldest first. */
 export async function getDailyDispensed(days = 30) {
   const { supabase } = await getMe();
-  const since = new Date(Date.now() - (days + 1) * 86_400_000); // full days only, today excluded
+  const since = new Date(Date.now() - days * 86_400_000); // last full days, today excluded
   since.setUTCHours(0, 0, 0, 0);
   const { data } = await supabase
     .from("movements").select("qty, created_at").eq("reason", "dispensed")
