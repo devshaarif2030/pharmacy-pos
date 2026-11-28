@@ -2,7 +2,7 @@
 
 Point of sale and stock for a medical store: counter billing, receipts, returns, cash shifts, and batch and expiry tracking with FEFO, so the box that expires first is sold first.
 
-**Live demo:** https://clinic-stock-manager.vercel.app (pick a role, no sign-up. Demo data only, resets every night.)
+**Live demo:** https://devshaarif-pharmacy-pos.vercel.app (pick a role, no sign-up. Demo data only, resets every night.)
 
 ![POS](docs/01-pos.jpg)
 
