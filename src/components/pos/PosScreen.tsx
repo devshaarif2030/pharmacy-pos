@@ -27,6 +27,9 @@ const heldBill = (b: Omit<Held, "id" | "at">): Held => {
   const at = Date.now();
   return { ...b, id: String(at), at };
 };
+/** Exact amount plus the next round notes, for one-tap cash entry. */
+const quickCash = (due: number) =>
+  due <= 0 ? [] : [...new Set([due, ...[5, 10, 20, 50, 100, 200].map((note) => Math.ceil(due / note) * note)])].filter((v) => v >= due).slice(0, 4);
 const n = (s: string) => (s.trim() === "" ? 0 : Number(s));
 
 export function PosScreen({ items, customers: initialCustomers, role }: { items: PosItem[]; customers: Customer[]; role: Role }) {
@@ -78,7 +81,7 @@ export function PosScreen({ items, customers: initialCustomers, role }: { items:
   const customer = customers.find((c) => c.id === customerId);
   const problems = cartProblems(lines, n(billDiscount), role, { doctor, patient });
   if (!p.ok) problems.push(cashDue < 0 ? "Card and credit are more than the total" : "Cash received is less than the cash due");
-  if (paidCredit > 0 && !customer) problems.push("Choose a customer for udhaar");
+  if (paidCredit > 0 && !customer) problems.push("Choose a customer for a credit sale");
   if (paidCredit > 0 && customer && role !== "owner" && customer.balance + paidCredit > customer.credit_limit)
     problems.push(`${customer.name} is over the credit limit of ${money(customer.credit_limit)}`);
 
@@ -353,7 +356,7 @@ export function PosScreen({ items, customers: initialCustomers, role }: { items:
           <dl className="num space-y-2 text-[15px]">
             <Row k="Subtotal" v={money(t.subtotal)} />
             <div className="flex items-center justify-between">
-              <dt className="text-muted">Bill discount <span className="text-xs">(Rs{lim.maxBillDiscountPct < 100 ? `, max ${lim.maxBillDiscountPct}%` : ""})</span></dt>
+              <dt className="text-muted">Bill discount <span className="text-xs">(amount{lim.maxBillDiscountPct < 100 ? `, max ${lim.maxBillDiscountPct}%` : ""})</span></dt>
               <input className="h-9 w-24 rounded-lg border border-line px-2 text-right outline-none" inputMode="decimal" placeholder="0"
                 value={billDiscount} onChange={(e) => setBillDiscount(e.target.value.replace(/[^\d.]/g, ""))} />
             </div>
@@ -367,7 +370,7 @@ export function PosScreen({ items, customers: initialCustomers, role }: { items:
           <div className="mt-5 grid grid-cols-4 gap-1 rounded-full border border-line p-1">
             {(["cash", "card", "credit", "split"] as Pay[]).map((m) => (
               <button key={m} onClick={() => setPay(m)} className={`rounded-full py-2 text-sm capitalize ${pay === m ? "bg-ink font-medium text-white" : "text-muted hover:text-ink"}`}>
-                {m === "credit" ? "Udhaar" : m}
+                {m}
               </button>
             ))}
           </div>
@@ -376,15 +379,14 @@ export function PosScreen({ items, customers: initialCustomers, role }: { items:
             {pay === "split" && (
               <div className="grid grid-cols-2 gap-2">
                 <MoneyInput label="Card" value={card} onChange={setCard} />
-                <MoneyInput label="Udhaar" value={credit} onChange={setCredit} />
+                <MoneyInput label="Credit" value={credit} onChange={setCredit} />
               </div>
             )}
             {(pay === "cash" || pay === "split") && (
               <>
                 <MoneyInput label={`Cash received${pay === "split" ? ` (due ${money(Math.max(cashDue, 0))})` : ""}`} value={received} onChange={setReceived} />
                 <div className="flex flex-wrap gap-1.5">
-                  {[...new Set([cashDue, Math.ceil(cashDue / 100) * 100, Math.ceil(cashDue / 500) * 500, Math.ceil(cashDue / 1000) * 1000])]
-                    .filter((v) => v > 0).slice(0, 4).map((v) => (
+                  {quickCash(cashDue).map((v) => (
                       <button key={v} onClick={() => setReceived(String(v))} className="num rounded-full border border-line px-3 py-1 text-sm hover:border-ink/30">{money(v)}</button>
                     ))}
                 </div>

@@ -63,7 +63,7 @@ export default async function Dashboard() {
           <Mini k="Bills" v={num(sales.length)} />
           <Mini k="Cash" v={money(sales.reduce((s, x) => s + x.paid_cash, 0))} />
           <Mini k="Card" v={money(sales.reduce((s, x) => s + x.paid_card, 0))} />
-          <Mini k="Udhaar" v={money(sales.reduce((s, x) => s + x.paid_credit, 0))} />
+          <Mini k="Credit" v={money(sales.reduce((s, x) => s + x.paid_credit, 0))} />
           <Mini k="Returns" v={money(refunds)} />
           <span className="ml-auto inline-flex items-center gap-1 text-sm text-maroon">All sales <IconArrow className="h-4 w-4" /></span>
         </Link>

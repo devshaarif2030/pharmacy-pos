@@ -37,7 +37,7 @@ export function ReturnForm({ saleId, lines, hasCustomer }: { saleId: string; lin
       <div className="grid grid-cols-3 gap-1 rounded-full border border-line p-1">
         {(["cash", "card", "credit"] as const).map((m) => (
           <button type="button" key={m} disabled={m === "credit" && !hasCustomer} onClick={() => setRefund(m)}
-            className={`rounded-full py-2 text-sm capitalize disabled:opacity-30 ${refund === m ? "bg-ink font-medium text-white" : "text-muted"}`}>{m === "credit" ? "Udhaar" : m}</button>
+            className={`rounded-full py-2 text-sm capitalize disabled:opacity-30 ${refund === m ? "bg-ink font-medium text-white" : "text-muted"}`}>{m}</button>
         ))}
       </div>
       <input className={input} placeholder="Reason (optional)" value={note} onChange={(e) => setNote(e.target.value)} />

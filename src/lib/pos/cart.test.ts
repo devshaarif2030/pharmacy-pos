@@ -19,10 +19,10 @@ describe("pos cart", () => {
     expect(lineTotal(line(panadol, "unit", 3))).toBe(9);
   });
 
-  it("applies line and bill discount, rounds the total to whole rupees", () => {
+  it("applies line and bill discount, rounds the total to the cent", () => {
     const t = totals([line(amox, "pack", 1, 5), line(panadol, "unit", 5)], 10.5);
     expect(t.subtotal).toBe(304 + 15);
-    expect(t.total).toBe(Math.round(319 - 10.5));
+    expect(t.total).toBe(308.5);
   });
 
   it("works out cash due and change", () => {
@@ -47,9 +47,9 @@ describe("pos cart", () => {
 
 import { doctorLabel, storeDay, storeDayRange } from "../format";
 describe("store time", () => {
-  it("uses Pakistan time for the day of a bill", () => {
-    expect(storeDay("2026-11-28T20:30:00Z")).toBe("2026-11-29");
-    expect(storeDayRange("2026-11-28")).toEqual({ start: "2026-11-27T19:00:00.000Z", end: "2026-11-28T19:00:00.000Z" });
+  it("uses store time for the day of a bill", () => {
+    expect(storeDay("2026-11-28T20:30:00Z")).toBe("2026-11-28");
+    expect(storeDayRange("2026-11-28")).toEqual({ start: "2026-11-28T00:00:00.000Z", end: "2026-11-29T00:00:00.000Z" });
   });
   it("does not repeat Dr", () => {
     expect(doctorLabel("Dr. Ali")).toBe("Dr. Ali");

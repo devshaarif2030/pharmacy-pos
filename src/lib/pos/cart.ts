@@ -57,7 +57,7 @@ export function totals(lines: CartLine[], billDiscount = 0) {
   }
   subtotal = r2(subtotal);
   const discount = Math.min(Math.max(billDiscount, 0), subtotal);
-  const total = Math.round(subtotal - discount + tax);
+  const total = r2(subtotal - discount + tax);
   return { subtotal, tax: r2(tax), discount: r2(discount), total, units };
 }
 

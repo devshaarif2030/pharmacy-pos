@@ -7,7 +7,7 @@ import { money } from "@/lib/format";
 
 export function OpenShiftCard() {
   const router = useRouter();
-  const [cash, setCash] = useState("5000");
+  const [cash, setCash] = useState("200");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   return (
@@ -64,7 +64,7 @@ export function CloseShiftForm({ expected }: { expected: number }) {
       <Field label="Cash counted in drawer" hint={diff == null ? undefined : Math.abs(diff) < 1 ? "Matches the expected cash." : diff > 0 ? `${money(diff)} more than expected` : `${money(-diff)} less than expected`}>
         <input className={`${input} num`} inputMode="decimal" value={counted} onChange={(e) => setCounted(e.target.value.replace(/[^\d.]/g, ""))} required />
       </Field>
-      <Field label="Note (optional)"><input className={input} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Rs 500 given to owner" /></Field>
+      <Field label="Note (optional)"><input className={input} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. $50 handed to owner" /></Field>
       {error && <Notice tone="error">{error}</Notice>}
       <button className={`${btn.primary} w-full`} disabled={pending || counted === ""}>{pending ? "Closing…" : "Close shift"}</button>
     </form>

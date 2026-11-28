@@ -204,7 +204,7 @@ begin
     raise exception 'Cash received (%) is less than the cash due (%)', p_cash_received, v_cash;
   end if;
   if p_paid_credit > 0 then
-    if p_customer_id is null then raise exception 'Choose a customer for credit (udhaar)'; end if;
+    if p_customer_id is null then raise exception 'Choose a customer for a credit sale'; end if;
     select * into v_cust from public.customers where id = p_customer_id;
     select coalesce(balance, 0) into v_owed from public.customer_balances where customer_id = p_customer_id;
     if v_role <> 'owner' and coalesce(v_owed, 0) + p_paid_credit > v_cust.credit_limit then

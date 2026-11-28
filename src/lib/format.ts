@@ -1,12 +1,7 @@
-const currency = process.env.NEXT_PUBLIC_CURRENCY || "PKR";
+const currency = process.env.NEXT_PUBLIC_CURRENCY || "USD";
 
-export const money = (n: number) => {
-  if (currency === "PKR") {
-    const v = new Intl.NumberFormat("en-PK", { maximumFractionDigits: Math.abs(n) >= 1000 || Number.isInteger(n) ? 0 : 2 }).format(Math.abs(n));
-    return `${n < 0 ? "-" : ""}Rs ${v}`;
-  }
-  return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: n >= 1000 ? 0 : 2 }).format(n);
-};
+export const money = (n: number) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: Math.abs(n) >= 10000 ? 0 : 2, maximumFractionDigits: Math.abs(n) >= 10000 ? 0 : 2 }).format(n);
 
 export const num = (n: number) => new Intl.NumberFormat("en-US").format(n);
 
@@ -15,8 +10,8 @@ export const date = (iso: string) =>
     day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
   });
 
-/** The demo store is in Pakistan. Bills, shifts and "today" use store time. */
-export const STORE_TZ = process.env.NEXT_PUBLIC_STORE_TZ || "Asia/Karachi";
+/** Store time zone (IANA name). Bills, shifts and "today" use store time. */
+export const STORE_TZ = process.env.NEXT_PUBLIC_STORE_TZ || "UTC";
 
 export const dateTime = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: STORE_TZ });

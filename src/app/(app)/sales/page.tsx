@@ -46,7 +46,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
           <Stat label={`Bills (${sales.length})`} value={money(sum("total"))} />
           <Stat label="Cash" value={money(sum("paid_cash"))} />
           <Stat label="Card" value={money(sum("paid_card"))} />
-          <Stat label="Udhaar" value={money(sum("paid_credit"))} sub={refunds ? `Returns ${money(refunds)}` : undefined} />
+          <Stat label="Credit" value={money(sum("paid_credit"))} sub={refunds ? `Returns ${money(refunds)}` : undefined} />
         </div>
       )}
 
@@ -65,7 +65,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
                     <td className={`${td} text-muted`}>{dateTime(s.created_at)}</td>
                     <td className={td}>{s.customer_id ? cust.get(s.customer_id) : <span className="text-muted">Walk-in</span>}{s.patient_name && <div className="text-xs text-muted">Rx: {s.patient_name}</div>}</td>
                     <td className={`${td} text-muted`}>{(people.get(s.user_id)?.full_name ?? "").replace(" (DEMO)", "")}</td>
-                    <td className={`${td} text-sm`}>{[s.paid_cash && "Cash", s.paid_card && "Card", s.paid_credit && "Udhaar"].filter(Boolean).join(" + ") || "Cash"}</td>
+                    <td className={`${td} text-sm`}>{[s.paid_cash && "Cash", s.paid_card && "Card", s.paid_credit && "Credit"].filter(Boolean).join(" + ") || "Cash"}</td>
                     <td className={`${td} num text-right font-semibold`}>{money(s.total)}</td>
                   </tr>
                 ))}

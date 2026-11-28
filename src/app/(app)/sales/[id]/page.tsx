@@ -63,7 +63,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
             {sale.bill_discount > 0 && <Line k="Bill discount" v={`−${money(sale.bill_discount)}`} />}
             {sale.tax > 0 && <Line k="Tax" v={money(sale.tax)} />}
             <div className="flex justify-between pt-2 text-xl font-semibold"><dt>Total</dt><dd>{money(sale.total)}</dd></div>
-            <Line k="Paid" v={[sale.paid_cash && `Cash ${money(sale.paid_cash)}`, sale.paid_card && `Card ${money(sale.paid_card)}`, sale.paid_credit && `Udhaar ${money(sale.paid_credit)}`].filter(Boolean).join(" · ") || "Cash"} />
+            <Line k="Paid" v={[sale.paid_cash && `Cash ${money(sale.paid_cash)}`, sale.paid_card && `Card ${money(sale.paid_card)}`, sale.paid_credit && `Credit ${money(sale.paid_credit)}`].filter(Boolean).join(" · ") || "Cash"} />
             {sale.cash_received != null && <Line k="Cash received / change" v={`${money(sale.cash_received)} / ${money(sale.cash_received - sale.paid_cash)}`} />}
             {sale.patient_name && <Line k="Prescription" v={`${sale.patient_name} · ${doctorLabel(sale.doctor_name)}`} />}
           </dl>
@@ -75,7 +75,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
               <ul className="px-7 pb-6">
                 {returns.map((r) => (
                   <li key={r.id} className="flex justify-between border-b border-line py-2.5 text-sm last:border-0">
-                    <span>Return #{r.return_no} · {dateTime(r.created_at)} · {r.refund_method === "credit" ? "udhaar" : r.refund_method}</span>
+                    <span>Return #{r.return_no} · {dateTime(r.created_at)} · {r.refund_method}</span>
                     <span className="num font-medium text-expired">−{money(r.total)}</span>
                   </li>
                 ))}

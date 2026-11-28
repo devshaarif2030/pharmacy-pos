@@ -26,7 +26,7 @@ The demo has one-click logins for Owner, Cashier and Store keeper.
 ## What it does
 
 **Counter**
-- **POS.** Search by name, generic or rack, or scan a barcode. Sell a full box, a strip or loose tablets; the price comes from the box price. Line and bill discount, cash, card, udhaar (credit) or split payment, with change worked out. Hold a bill and serve the next customer. Keyboard: F2 search, F8 hold, F9 pay.
+- **POS.** Search by name, generic or rack, or scan a barcode. Sell a full box, a strip or loose tablets; the price comes from the box price. Line and bill discount, cash, card, store credit or split payment, with change worked out. Hold a bill and serve the next customer. Keyboard: F2 search, F8 hold, F9 pay.
 - **FEFO at the counter.** Each bill line is taken from the batch that expires first, split across batches when needed. Expired batches are never sold.
 - **Prescription rules.** Rx items need doctor and patient name on the bill. Controlled medicines can only be sold by the pharmacist or owner.
 - **Receipts.** 80 mm thermal receipt, print or save as PDF.

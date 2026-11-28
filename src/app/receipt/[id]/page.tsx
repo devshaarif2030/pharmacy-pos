@@ -32,8 +32,8 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
       <AutoPrint />
       <div className="text-center">
         <div className="text-[15px] font-bold">DEMO MEDICAL STORE</div>
-        <div>Fictional address · Demo only</div>
-        <div>Ph 0300-0000000</div>
+        <div>12 Demo Street · Demo only</div>
+        <div>Tel 555-0100</div>
       </div>
       <div className="my-2 border-t border-dashed border-black" />
       <div className="flex justify-between"><span>Bill #{sale.bill_no}</span><span>{dateTime(sale.created_at)}</span></div>
@@ -54,7 +54,7 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex justify-between text-[15px] font-bold"><span>TOTAL</span><span>{money(sale.total)}</span></div>
       {sale.paid_cash > 0 && <Row k="Cash" v={money(sale.paid_cash)} />}
       {sale.paid_card > 0 && <Row k="Card" v={money(sale.paid_card)} />}
-      {sale.paid_credit > 0 && <Row k="Udhaar" v={money(sale.paid_credit)} />}
+      {sale.paid_credit > 0 && <Row k="Credit" v={money(sale.paid_credit)} />}
       {sale.cash_received != null && <><Row k="Received" v={money(sale.cash_received)} /><Row k="Change" v={money(change)} /></>}
       <div className="my-2 border-t border-dashed border-black" />
       <div className="text-center">Medicines can be returned within 7 days with this bill.<br />Fridge items and opened strips are not returnable.<br />DEMO RECEIPT · NOT A REAL SALE</div>
