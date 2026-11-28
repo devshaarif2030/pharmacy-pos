@@ -28,7 +28,7 @@ Big pharmacy ERPs solve this, but they are heavy, paid and built for chains. Thi
 
 ## How it is built
 
-- **Next.js 16** (App Router, Server Components, Server Actions) + TypeScript + Tailwind CSS 4
+- **Next.js 16** (App Router, Server Components, Server Actions) + TypeScript + Tailwind CSS 4, Geist font
 - **Supabase**: Postgres, Auth and Row Level Security
 - **Vercel** for hosting
 
