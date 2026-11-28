@@ -92,7 +92,7 @@ export default async function Dashboard() {
                 <span className="text-[15px] font-medium text-ink/80">{t.label}</span>
                 <IconChip><t.Icon className="h-[18px] w-[18px]" /></IconChip>
               </div>
-              <div className={`display num mt-5 text-[40px] leading-none ${t.tone}`}>{t.value}</div>
+              <div className={`display num mt-5 whitespace-nowrap text-[30px] leading-none 2xl:text-[40px] ${t.tone}`}>{t.value}</div>
               <div className="mt-auto flex items-center justify-between pt-8 text-sm text-muted">
                 <span>{t.foot}</span><span className="num font-medium text-ink">{num(t.n)}</span>
               </div>

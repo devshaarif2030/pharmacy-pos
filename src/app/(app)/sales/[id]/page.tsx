@@ -33,12 +33,12 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
           <a href={`/receipt/${sale.id}`} target="_blank" className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-medium text-white"><IconPrint className="h-4 w-4" /> Print receipt</a>
         </>}
       />
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px]">
         <Card>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px]">
+            <table className="w-full min-w-[520px]">
               <thead><tr className="border-b border-line">
-                <th className={th}>Item</th><th className={th}>Batch</th><th className={`${th} text-right`}>Qty</th>
+                <th className={th}>Item and batch</th><th className={`${th} text-right`}>Qty</th>
                 <th className={`${th} text-right`}>Price</th><th className={`${th} text-right`}>Amount</th>
               </tr></thead>
               <tbody>
@@ -47,9 +47,9 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
                   return (
                     <tr key={l.id} className="border-b border-line last:border-0">
                       <td className={td}>{it ? itemLabel(it) : "Item"}{l.discount_pct > 0 && <span className="ml-2 text-xs text-muted">−{l.discount_pct}%</span>}
+                        {b && <div className="text-xs text-muted"><span className="mono">{b.batch_no}</span> · exp {date(b.expiry_date)}</div>}
                         {r > 0 && <div className="text-xs text-expired">{r} returned</div>}</td>
-                      <td className={`${td} text-sm text-muted`}><span className="mono">{b?.batch_no}</span>{b && <div className="text-xs">exp {date(b.expiry_date)}</div>}</td>
-                      <td className={`${td} num text-right`}>{l.qty} {it?.unit}</td>
+                      <td className={`${td} num whitespace-nowrap text-right`}>{l.qty} {it?.unit}</td>
                       <td className={`${td} num text-right text-muted`}>{money(l.unit_price)}</td>
                       <td className={`${td} num text-right font-medium`}>{money(l.line_total)}</td>
                     </tr>

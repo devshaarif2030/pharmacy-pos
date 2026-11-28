@@ -40,9 +40,9 @@ The demo has one-click logins for Owner, Cashier and Store keeper.
 - **Reorder list that writes itself.** Items at or below their reorder point, grouped by supplier, with a suggested quantity from the last 30 days of sales and the supplier's lead time. CSV or PDF.
 - **Adjustments and counts** with a reason, and an **audit log** of every stock change that is never edited or deleted.
 
-| Bill with return | Cash shift |
+| Sales by payment | Cash shift |
 |---|---|
-| ![Bill](docs/02-bill.jpg) | ![Shift](docs/03-shift.jpg) |
+| ![Sales](docs/02-sales.jpg) | ![Shift](docs/03-shift.jpg) |
 
 ## How it is built
 
