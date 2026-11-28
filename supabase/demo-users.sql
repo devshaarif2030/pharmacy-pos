@@ -1,10 +1,11 @@
--- Creates the two demo accounts. Replace CHANGE_ME with the same value as DEMO_PASSWORD.
+-- Creates the three demo accounts (owner, cashier, store keeper). Replace CHANGE_ME with the same value as DEMO_PASSWORD.
 do $$
 declare u record;
 begin
   for u in select * from (values
-    ('admin@demo.clinic-stock.app', 'Demo Owner (DEMO)', 'admin'),
-    ('staff@demo.clinic-stock.app', 'Demo Pharmacist (DEMO)', 'staff')) as t(email, full_name, role)
+    ('admin@demo.clinic-stock.app', 'Demo Owner (DEMO)', 'owner'),
+    ('staff@demo.clinic-stock.app', 'Demo Cashier (DEMO)', 'cashier'),
+    ('store@demo.clinic-stock.app', 'Demo Store Keeper (DEMO)', 'storekeeper')) as t(email, full_name, role)
   loop
     if not exists (select 1 from auth.users where email = u.email) then
       with nu as (

@@ -164,7 +164,7 @@ export function PosScreen({ items, customers: initialCustomers, role }: { items:
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_440px]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_420px]">
       {/* Left: search and cart */}
       <div className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -254,70 +254,57 @@ export function PosScreen({ items, customers: initialCustomers, role }: { items:
           {lines.length === 0 ? (
             <div className="px-6 pb-14 pt-8 text-center text-sm text-muted">Search above to add the first item.</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[680px]">
-                <thead>
-                  <tr className="border-y border-line bg-paper/50 text-left text-xs font-medium text-muted">
-                    <th className="px-6 py-2.5">Item</th>
-                    <th className="px-3 py-2.5">Sell as</th>
-                    <th className="px-3 py-2.5">Qty</th>
-                    <th className="px-3 py-2.5">Disc %</th>
-                    <th className="px-3 py-2.5 text-right">Amount</th>
-                    <th className="w-10" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {lines.map((l) => {
-                    const i = l.item as PosItem;
-                    const units = sellUnits(i);
-                    const over = unitsInCart(lines, i.item_id) > i.on_hand;
-                    return (
-                      <tr key={l.key} className="border-b border-line last:border-0">
-                        <td className="px-6 py-3">
-                          <div className="font-medium">{label(i)}</div>
-                          <div className={`num text-xs ${over ? "text-expired" : "text-muted"}`}>
-                            {money(listUnitPrice(i) * unitsPer(l.sellUnit, i))} / {unitName(l.sellUnit, i).toLowerCase()} · {num(baseQty(l))} {i.unit}{baseQty(l) > 1 ? "s" : ""}{over ? ` · only ${i.on_hand} in stock` : ""}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3">
-                          {units.length > 1 ? (
-                            <div className="inline-flex rounded-full border border-line p-0.5">
-                              {units.map((u) => (
-                                <button key={u} onClick={() => update(l.key, { sellUnit: u })}
-                                  className={`rounded-full px-3 py-1 text-xs ${l.sellUnit === u ? "bg-ink font-medium text-white" : "text-muted hover:text-ink"}`}>
-                                  {unitName(u, i)}
-                                </button>
-                              ))}
-                            </div>
-                          ) : <span className="text-sm text-muted">{unitName("pack", i)}</span>}
-                        </td>
-                        <td className="px-3 py-3">
-                          <div className="inline-flex items-center rounded-full border border-line">
-                            <button className="h-9 w-9 text-lg text-muted hover:text-ink" onClick={() => l.qty > 1 ? update(l.key, { qty: l.qty - 1 }) : remove(l.key)} aria-label="Less">−</button>
-                            <input className="num w-12 bg-transparent text-center outline-none" inputMode="numeric" value={l.qty}
-                              onChange={(e) => update(l.key, { qty: Math.max(0, Math.floor(Number(e.target.value.replace(/\D/g, "")) || 0)) })} />
-                            <button className="h-9 w-9 text-lg text-muted hover:text-ink" onClick={() => update(l.key, { qty: l.qty + 1 })} aria-label="More">+</button>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3">
-                          <input className={`num h-9 w-16 rounded-lg border px-2 text-center outline-none ${l.discountPct > lim.maxLineDiscount ? "border-expired text-expired" : "border-line"}`}
-                            inputMode="decimal" value={l.discountPct || ""} placeholder="0"
-                            onChange={(e) => update(l.key, { discountPct: Math.min(100, Number(e.target.value.replace(/[^\d.]/g, "")) || 0) })} />
-                        </td>
-                        <td className="num px-3 py-3 text-right font-semibold">{money(lineTotal(l))}</td>
-                        <td className="pr-4"><button onClick={() => remove(l.key)} className="text-muted hover:text-expired" aria-label={`Remove ${i.name}`}>×</button></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <ul className="border-t border-line">
+              {lines.map((l) => {
+                const i = l.item as PosItem;
+                const units = sellUnits(i);
+                const over = unitsInCart(lines, i.item_id) > i.on_hand;
+                return (
+                  <li key={l.key} className="border-b border-line px-6 py-4 last:border-0">
+                    <div className="flex items-start gap-4">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-medium">{label(i)}</div>
+                        <div className={`num text-xs ${over ? "text-expired" : "text-muted"}`}>
+                          {money(listUnitPrice(i) * unitsPer(l.sellUnit, i))} / {unitName(l.sellUnit, i).toLowerCase()} · {num(baseQty(l))} {i.unit}{baseQty(l) > 1 ? "s" : ""}{i.rack ? ` · Rack ${i.rack}` : ""}{over ? ` · only ${i.on_hand} in stock` : ""}
+                        </div>
+                      </div>
+                      <div className="num text-right font-semibold">{money(lineTotal(l))}</div>
+                      <button onClick={() => remove(l.key)} className="-mr-2 px-2 text-lg leading-none text-muted hover:text-expired" aria-label={`Remove ${i.name}`}>×</button>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      {units.length > 1 ? (
+                        <div className="inline-flex rounded-full border border-line p-0.5">
+                          {units.map((u) => (
+                            <button key={u} onClick={() => update(l.key, { sellUnit: u })}
+                              className={`rounded-full px-3 py-1 text-xs ${l.sellUnit === u ? "bg-ink font-medium text-white" : "text-muted hover:text-ink"}`}>
+                              {unitName(u, i)}
+                            </button>
+                          ))}
+                        </div>
+                      ) : <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">{unitName("pack", i)}</span>}
+                      <div className="inline-flex items-center rounded-full border border-line">
+                        <button className="h-8 w-8 text-lg text-muted hover:text-ink" onClick={() => l.qty > 1 ? update(l.key, { qty: l.qty - 1 }) : remove(l.key)} aria-label="Less">−</button>
+                        <input className="num w-10 bg-transparent text-center text-sm outline-none" inputMode="numeric" value={l.qty} aria-label="Quantity"
+                          onChange={(e) => update(l.key, { qty: Math.max(0, Math.floor(Number(e.target.value.replace(/\D/g, "")) || 0)) })} />
+                        <button className="h-8 w-8 text-lg text-muted hover:text-ink" onClick={() => update(l.key, { qty: l.qty + 1 })} aria-label="More">+</button>
+                      </div>
+                      <label className="ml-auto inline-flex items-center gap-2 text-xs text-muted">
+                        Disc %
+                        <input className={`num h-8 w-14 rounded-lg border px-2 text-center text-sm outline-none ${l.discountPct > lim.maxLineDiscount ? "border-expired text-expired" : "border-line text-ink"}`}
+                          inputMode="decimal" value={l.discountPct || ""} placeholder="0"
+                          onChange={(e) => update(l.key, { discountPct: Math.min(100, Number(e.target.value.replace(/[^\d.]/g, "")) || 0) })} />
+                      </label>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </section>
       </div>
 
       {/* Right: customer, payment */}
-      <aside className="space-y-5 xl:sticky xl:top-6 xl:self-start">
+      <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
         {done && (
           <div className="glow rounded-3xl p-6 text-white">
             <div className="text-sm text-white/70">Bill #{done.bill_no} saved</div>
