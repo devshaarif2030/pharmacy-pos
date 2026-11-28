@@ -109,7 +109,6 @@ create or replace function public.create_sale(
   p_lines jsonb,
   p_customer_id uuid default null,
   p_bill_discount numeric default 0,
-  p_paid_cash numeric default 0,
   p_paid_card numeric default 0,
   p_paid_credit numeric default 0,
   p_cash_received numeric default null,
@@ -128,7 +127,7 @@ declare
   v_list_price numeric; v_price numeric; v_disc numeric; v_line numeric;
   v_subtotal numeric := 0; v_tax numeric := 0; v_total numeric;
   v_need_rx boolean := false; v_need_ctrl boolean := false;
-  v_cust public.customers; v_owed numeric;
+  v_cust public.customers; v_owed numeric; v_cash numeric;
 begin
   if v_role is null or v_role not in ('owner','pharmacist','cashier') then raise exception 'Your role cannot make sales'; end if;
   select id into v_shift from public.shifts where user_id = v_uid and closed_at is null;
@@ -196,12 +195,14 @@ begin
   end if;
   v_total := round(v_subtotal - p_bill_discount + v_tax, 0);
 
-  p_paid_cash := coalesce(p_paid_cash, 0); p_paid_card := coalesce(p_paid_card, 0); p_paid_credit := coalesce(p_paid_credit, 0);
-  if least(p_paid_cash, p_paid_card, p_paid_credit) < 0 then raise exception 'Payment cannot be negative'; end if;
-  if abs(p_paid_cash + p_paid_card + p_paid_credit - v_total) > 0.009 then
-    raise exception 'Payment (%) does not match the bill total (%)', p_paid_cash + p_paid_card + p_paid_credit, v_total;
+  -- card and credit are given; whatever is left of the total is paid in cash
+  p_paid_card := coalesce(p_paid_card, 0); p_paid_credit := coalesce(p_paid_credit, 0);
+  if least(p_paid_card, p_paid_credit) < 0 then raise exception 'Payment cannot be negative'; end if;
+  v_cash := v_total - p_paid_card - p_paid_credit;
+  if v_cash < 0 then raise exception 'Card and credit (%) are more than the bill total (%)', p_paid_card + p_paid_credit, v_total; end if;
+  if p_cash_received is not null and p_cash_received < v_cash then
+    raise exception 'Cash received (%) is less than the cash due (%)', p_cash_received, v_cash;
   end if;
-  if p_cash_received is not null and p_cash_received < p_paid_cash then raise exception 'Cash received is less than the cash due'; end if;
   if p_paid_credit > 0 then
     if p_customer_id is null then raise exception 'Choose a customer for credit (udhaar)'; end if;
     select * into v_cust from public.customers where id = p_customer_id;
@@ -212,9 +213,10 @@ begin
   end if;
 
   update public.sales set subtotal = v_subtotal, bill_discount = p_bill_discount, tax = v_tax, total = v_total,
-         paid_cash = p_paid_cash, paid_card = p_paid_card, paid_credit = p_paid_credit, cash_received = p_cash_received
+         paid_cash = v_cash, paid_card = p_paid_card, paid_credit = p_paid_credit, cash_received = p_cash_received
    where id = v_sale;
-  return jsonb_build_object('id', v_sale, 'bill_no', v_bill, 'total', v_total);
+  return jsonb_build_object('id', v_sale, 'bill_no', v_bill, 'total', v_total, 'cash', v_cash,
+    'change', case when p_cash_received is null then 0 else p_cash_received - v_cash end);
 end $$;
 
 -- Sale return ------------------------------------------------------------------------
@@ -289,5 +291,11 @@ begin
   delete from public.items;
   delete from public.suppliers;
   perform public.seed_demo();
+  perform public.seed_store_extras();
+  -- seed_demo() looks up the old admin/staff roles; give its rows to the new demo users
+  update public.movements m set user_id = case when m.type = 'in' then
+           (select id from public.profiles where role = 'owner' order by created_at limit 1)
+         else (select id from public.profiles where role = 'cashier' order by created_at limit 1) end
+   where m.user_id is null;
 end $$;
 revoke execute on function public.reset_demo() from public, anon, authenticated;

@@ -4,6 +4,7 @@ import { IconCross, IconLogout, IconSearch } from "@/components/icons";
 import { Nav } from "@/components/Nav";
 import { getItems, getMe } from "@/lib/data";
 import { needsReorder } from "@/lib/stock/engine";
+import { ROLE_LABEL } from "@/lib/types";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -20,8 +21,8 @@ function Logo() {
         <IconCross className="h-4 w-4" />
       </span>
       <div className="leading-tight">
-        <div className="text-[17px] font-semibold tracking-tight">Clinic Stock</div>
-        <div className="text-xs text-muted">Demo Family Clinic</div>
+        <div className="text-[17px] font-semibold tracking-tight">Pharmacy POS</div>
+        <div className="text-xs text-muted">Demo Medical Store</div>
       </div>
     </div>
   );
@@ -50,11 +51,11 @@ async function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh lg:flex">
       <aside className="no-print flex flex-col border-b border-line bg-card lg:sticky lg:top-0 lg:h-dvh lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r">
         <div className="px-6 py-6 lg:px-7 lg:py-7"><Logo /></div>
-        <Nav reorderCount={reorderCount} />
+        <Nav reorderCount={reorderCount} role={profile.role} />
         <div className="mt-auto hidden px-4 pb-6 lg:block">
           <div className="mb-4 rounded-2xl bg-paper p-4 text-xs leading-relaxed text-muted">
             <span className="mb-1 inline-flex rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold tracking-wider text-mint">DEMO</span>
-            <p>Fictional clinic, items and numbers. Data resets every night.</p>
+            <p>Fictional store, items and numbers. Data resets every night.</p>
           </div>
           <form action={signOut}>
             <button className="flex w-full items-center gap-3 rounded-full border-t border-line px-4 pt-4 text-[15px] text-ink/80 hover:text-ink">
@@ -77,7 +78,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
             <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-xs font-semibold text-white">{initials}</span>
             <div className="leading-tight">
               <div className="text-sm font-medium">{(profile.full_name || "Signed in").replace(" (DEMO)", "")}</div>
-              <div className="text-[11px] capitalize text-muted">{profile.role}</div>
+              <div className="text-[11px] text-muted">{ROLE_LABEL[profile.role] ?? profile.role}</div>
             </div>
             <form action={signOut} className="lg:hidden"><button className="ml-1 text-muted hover:text-ink" aria-label="Log out"><IconLogout className="h-4 w-4" /></button></form>
           </div>

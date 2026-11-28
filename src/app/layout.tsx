@@ -6,9 +6,9 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
-  title: { default: "Clinic Stock Manager", template: "%s · Clinic Stock Manager" },
+  title: { default: "Pharmacy POS", template: "%s · Pharmacy POS" },
   description:
-    "Medicine stock, batch and expiry tracking for small clinics and pharmacies, with FEFO dispensing and low-stock reorder lists. Demo data only.",
+    "Point of sale and stock for a medical store: billing, returns, cash shifts, batch and expiry tracking with FEFO, and reorder lists. Demo data only.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

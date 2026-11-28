@@ -5,15 +5,16 @@ import { btn, Field, input, Notice } from "@/components/ui";
 import { signIn, type LoginState } from "./actions";
 
 const demos = [
-  { value: "admin", title: "Clinic owner", text: "Admin. Edits items and reorder levels." },
-  { value: "staff", title: "Pharmacist", text: "Staff. Receives and dispenses stock." },
+  { value: "owner", title: "Owner", text: "Everything: prices, discounts, returns, reports." },
+  { value: "cashier", title: "Cashier", text: "Counter billing. 5% discount limit." },
+  { value: "store", title: "Store keeper", text: "Receives stock, counts and reorders." },
 ];
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(signIn, {});
   return (
     <form action={action} className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         {demos.map((d) => (
           <button key={d.value} name="demo" value={d.value} disabled={pending}
             className="group rounded-2xl border border-line p-4 text-left transition hover:border-ink hover:bg-paper/60 disabled:opacity-60">

@@ -7,7 +7,7 @@ export const metadata = { title: "Add item" };
 
 export default async function NewItem() {
   const [{ profile }, items, suppliers] = await Promise.all([getMe(), getItems(), getSuppliers()]);
-  if (profile.role !== "admin") redirect("/stock");
+  if (profile.role !== "owner") redirect("/stock");
   return (
     <>
       <PageHeader title="Add item" sub="Set the reorder point once. The reorder list does the rest." />

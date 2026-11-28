@@ -4,17 +4,23 @@ import { MovementList } from "@/components/MovementList";
 import { bucketStyle, ExpiryChip } from "@/components/Status";
 import { UsageChart } from "@/components/UsageChart";
 import { ButtonLink, Card, Empty, IconChip, PageHeader, td, th } from "@/components/ui";
-import { getActiveBatches, getDailyDispensed, getItems, getMe, getMovements, getReceivedSince } from "@/lib/data";
+import { getActiveBatches, getDailyDispensed, getItems, getMe, getMovements, getReceivedSince, getReturnsForDay, getSales } from "@/lib/data";
+import { can } from "@/lib/types";
 import { date, itemLabel, money, num } from "@/lib/format";
 import { daysUntil, expiryBucket, needsReorder, suggestedOrderQty, todayISO, type ExpiryBucket } from "@/lib/stock/engine";
 
 export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
-  const [{ profile }, items, batches, recent, daily, received7] = await Promise.all([
-    getMe(), getItems(), getActiveBatches(), getMovements({ limit: 6 }), getDailyDispensed(30), getReceivedSince(7),
-  ]);
+  const { profile } = await getMe(); // dynamic access first, then the date
   const today = todayISO();
+  const [, items, batches, recent, daily, received7, sales, returns] = await Promise.all([
+    getMe(), getItems(), getActiveBatches(), getMovements({ limit: 6 }), getDailyDispensed(30), getReceivedSince(7),
+    getSales({ day: today }), getReturnsForDay(today),
+  ]);
+  const sold = sales.reduce((s, x) => s + x.total, 0);
+  const refunds = returns.reduce((s, r) => s + r.total, 0);
+
   const byId = new Map(items.map((i) => [i.id, i]));
 
   const buckets: Record<ExpiryBucket, { qty: number; value: number; batches: number }> = {
@@ -48,8 +54,20 @@ export default async function Dashboard() {
       <PageHeader
         title="Dashboard"
         sub={`Stock, expiry and reorder position for ${date(today)}`}
-        actions={<><ButtonLink href="/reorder/csv">Export reorder</ButtonLink><ButtonLink href="/dispense" variant="primary">Dispense</ButtonLink></>}
+        actions={<>{can.stock(profile.role) && <ButtonLink href="/reorder/csv">Export reorder</ButtonLink>}{can.sell(profile.role) ? <ButtonLink href="/pos" variant="primary">New bill</ButtonLink> : <ButtonLink href="/receive" variant="primary">Receive stock</ButtonLink>}</>}
       />
+
+      {can.sell(profile.role) && (
+        <Link href="/sales" className="mb-5 flex flex-wrap items-center gap-x-10 gap-y-3 rounded-3xl border border-line bg-card px-7 py-5 transition hover:border-ink/20">
+          <div><div className="text-sm text-muted">Today&apos;s net sales</div><div className="num mt-1 text-3xl font-light tracking-tight">{money(sold - refunds)}</div></div>
+          <Mini k="Bills" v={num(sales.length)} />
+          <Mini k="Cash" v={money(sales.reduce((s, x) => s + x.paid_cash, 0))} />
+          <Mini k="Card" v={money(sales.reduce((s, x) => s + x.paid_card, 0))} />
+          <Mini k="Udhaar" v={money(sales.reduce((s, x) => s + x.paid_credit, 0))} />
+          <Mini k="Returns" v={money(refunds)} />
+          <span className="ml-auto inline-flex items-center gap-1 text-sm text-maroon">All sales <IconArrow className="h-4 w-4" /></span>
+        </Link>
+      )}
 
       <div className="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
         {/* Hero */}
@@ -59,7 +77,7 @@ export default async function Dashboard() {
               <div className="text-[15px] text-white/70">Usable stock value · at cost</div>
               <div className="display mt-4 text-7xl">{money(usableValue)}</div>
               <div className="mt-3 text-[15px] text-white/60">
-                {num(items.length)} items &nbsp;·&nbsp; Avg <span className="text-white">{num(Math.round(dispensed30 / 30))}</span> units dispensed / day
+                {num(items.length)} items &nbsp;·&nbsp; Avg <span className="text-white">{num(Math.round(dispensed30 / 30))}</span> units sold / day
               </div>
             </div>
             <span className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm text-white/80">Last 30 days</span>
@@ -165,4 +183,8 @@ export default async function Dashboard() {
       <p className="mt-8 text-center text-xs text-muted">Signed in as {profile.full_name || "user"} · Demo data, fictional clinic</p>
     </>
   );
+}
+
+function Mini({ k, v }: { k: string; v: string }) {
+  return <div><div className="text-sm text-muted">{k}</div><div className="num mt-1 text-lg font-medium">{v}</div></div>;
 }

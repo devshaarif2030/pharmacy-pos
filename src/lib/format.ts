@@ -1,7 +1,12 @@
-const currency = process.env.NEXT_PUBLIC_CURRENCY || "USD";
+const currency = process.env.NEXT_PUBLIC_CURRENCY || "PKR";
 
-export const money = (n: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: n >= 1000 ? 0 : 2 }).format(n);
+export const money = (n: number) => {
+  if (currency === "PKR") {
+    const v = new Intl.NumberFormat("en-PK", { maximumFractionDigits: Math.abs(n) >= 1000 || Number.isInteger(n) ? 0 : 2 }).format(Math.abs(n));
+    return `${n < 0 ? "-" : ""}Rs ${v}`;
+  }
+  return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: n >= 1000 ? 0 : 2 }).format(n);
+};
 
 export const num = (n: number) => new Intl.NumberFormat("en-US").format(n);
 

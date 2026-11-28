@@ -1,3 +1,4 @@
+import { can } from "@/lib/types";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdjustBatch } from "@/components/AdjustBatch";
@@ -39,7 +40,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
       <PageHeader
         title={itemLabel(item)}
         sub={[item.generic_name, item.form, item.supplier?.name].filter(Boolean).join(" · ")}
-        actions={<><ButtonLink href={`/dispense?item=${item.id}`}>Dispense</ButtonLink><ButtonLink href={`/receive?item=${item.id}`} variant="primary">Receive stock</ButtonLink></>}
+        actions={<>{can.sell(profile.role) && <ButtonLink href="/pos">Sell at POS</ButtonLink>}{can.stock(profile.role) && <ButtonLink href={`/receive?item=${item.id}`} variant="primary">Receive stock</ButtonLink>}</>}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -73,7 +74,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
                       <td className={`${td} num text-right text-muted`}>{money(b.unit_cost)}</td>
                       <td className={`${td} text-xs text-muted`}>{(b.supplier_id && supName.get(b.supplier_id)) || "-"}</td>
                       <td className={`${td} num text-xs text-muted`}>{date(b.received_at)}</td>
-                      <td className={`${td} text-right`}><AdjustBatch batchId={b.id} batchNo={b.batch_no} remaining={b.qty_remaining} expired={expired} /></td>
+                      <td className={`${td} text-right`}>{can.stock(profile.role) && <AdjustBatch batchId={b.id} batchNo={b.batch_no} remaining={b.qty_remaining} expired={expired} />}</td>
                     </tr>
                   );
                 })}
@@ -83,8 +84,8 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
         )}
       </Card>
 
-      {profile.role === "admin" && (
-        <Card className="mt-6" title="Item settings (admin)">
+      {profile.role === "owner" && (
+        <Card className="mt-6" title="Item settings (owner)">
           <div className="px-7 pb-7"><ItemForm item={item} suppliers={suppliers} categories={[...new Set(items.map((i) => i.category))]} /></div>
         </Card>
       )}

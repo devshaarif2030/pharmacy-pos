@@ -37,24 +37,6 @@ export async function receiveStock(_: ActionState, form: FormData): Promise<Acti
   return done(`Received ${p.data.qty} into batch ${p.data.batch_no}.`);
 }
 
-const dispenseSchema = z.object({
-  item_id: z.uuid({ error: "Pick an item" }),
-  qty: z.coerce.number().int().positive("Quantity must be more than 0").max(100_000),
-  batch_id: optUuid,
-  note: optText,
-});
-
-export async function dispenseStock(_: ActionState, form: FormData): Promise<ActionState> {
-  const p = dispenseSchema.safeParse(Object.fromEntries(form));
-  if (!p.success) return fail(p.error.issues[0].message);
-  const { supabase } = await getMe();
-  const { error } = await supabase.rpc("dispense_stock", {
-    p_item_id: p.data.item_id, p_qty: p.data.qty, p_batch_id: p.data.batch_id ?? null, p_note: p.data.note ?? null,
-  });
-  if (error) return fail(error.message);
-  return done(`Dispensed ${p.data.qty}.`);
-}
-
 const adjustSchema = z.object({
   batch_id: z.uuid(),
   reason: z.enum(["damaged", "expired", "count", "returned", "other"]),
@@ -94,7 +76,7 @@ export async function saveItem(_: ActionState, form: FormData): Promise<ActionSt
   const p = itemSchema.safeParse(Object.fromEntries(form));
   if (!p.success) return fail(p.error.issues[0].message);
   const { supabase, profile } = await getMe();
-  if (profile.role !== "admin") return fail("Only an admin can change items.");
+  if (profile.role !== "owner") return fail("Only the owner can change items.");
   const { id, ...row } = p.data;
   const values = { ...row, generic_name: row.generic_name ?? null, strength: row.strength ?? null, preferred_supplier_id: row.preferred_supplier_id ?? null };
   const { error } = id

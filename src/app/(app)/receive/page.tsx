@@ -1,11 +1,15 @@
+import { redirect } from "next/navigation";
+import { can } from "@/lib/types";
 import { ReceiveForm } from "@/components/ReceiveForm";
 import { Card, PageHeader } from "@/components/ui";
-import { getItems, getSuppliers } from "@/lib/data";
+import { getItems, getMe, getSuppliers } from "@/lib/data";
 import { todayISO } from "@/lib/stock/engine";
 
 export const metadata = { title: "Receive stock" };
 
 export default async function ReceivePage({ searchParams }: { searchParams: Promise<{ item?: string }> }) {
+  const { profile } = await getMe();
+  if (!can.stock(profile.role)) redirect("/");
   const [{ item = "" }, items, suppliers] = await Promise.all([searchParams, getItems(), getSuppliers()]);
   return (
     <>

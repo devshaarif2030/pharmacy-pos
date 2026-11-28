@@ -1,4 +1,18 @@
-export type Role = "admin" | "staff";
+export type Role = "owner" | "pharmacist" | "cashier" | "storekeeper";
+
+export const ROLE_LABEL: Record<Role, string> = {
+  owner: "Owner", pharmacist: "Pharmacist", cashier: "Cashier", storekeeper: "Store keeper",
+};
+
+/** What each role may do. The database enforces the same rules. */
+export const can = {
+  sell: (r: Role) => r === "owner" || r === "pharmacist" || r === "cashier",
+  stock: (r: Role) => r === "owner" || r === "pharmacist" || r === "storekeeper",
+  editItems: (r: Role) => r === "owner",
+  priceOverride: (r: Role) => r === "owner" || r === "pharmacist",
+  controlled: (r: Role) => r === "owner" || r === "pharmacist",
+  oldReturns: (r: Role) => r === "owner" || r === "pharmacist",
+};
 
 export type Profile = { id: string; full_name: string; role: Role };
 
@@ -23,6 +37,34 @@ export type Item = {
   reorder_qty: number;
   preferred_supplier_id: string | null;
   active: boolean;
+  barcode: string | null;
+  pack_label: string;
+  units_per_pack: number;
+  strip_size: number | null;
+  retail_price: number;
+  tax_rate: number;
+  rx_required: boolean;
+  controlled: boolean;
+  rack: string | null;
+};
+
+export type Customer = { id: string; name: string; phone: string | null; credit_limit: number };
+
+export type Shift = {
+  id: string; user_id: string; opened_at: string; opening_cash: number;
+  closed_at: string | null; expected_cash: number | null; counted_cash: number | null; note: string | null;
+};
+
+export type Sale = {
+  id: string; bill_no: number; created_at: string; user_id: string; shift_id: string; customer_id: string | null;
+  subtotal: number; bill_discount: number; tax: number; total: number;
+  paid_cash: number; paid_card: number; paid_credit: number; cash_received: number | null;
+  doctor_name: string | null; patient_name: string | null; note: string | null;
+};
+
+export type SaleLine = {
+  id: number; sale_id: string; item_id: string; batch_id: string; qty: number;
+  unit_price: number; discount_pct: number; line_total: number; unit_cost: number;
 };
 
 export type ItemStock = {

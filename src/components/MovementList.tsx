@@ -6,7 +6,7 @@ import { Pill } from "./Status";
 import { Empty, td, th } from "./ui";
 
 const reasonLabel: Record<string, string> = {
-  received: "Received", dispensed: "Dispensed", damaged: "Damaged", expired: "Expired write-off",
+  received: "Received", dispensed: "Dispensed", sold: "Sold", sale_return: "Customer return", purchase_return: "Returned to supplier", damaged: "Damaged", expired: "Expired write-off",
   count: "Count correction", returned: "Returned", other: "Other",
 };
 const typeLabel = { in: "In", out: "Out", adjust: "Adjust" } as const;

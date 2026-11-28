@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { can } from "@/lib/types";
 import Link from "next/link";
 import { IconDownload } from "@/components/icons";
 import { btn, Card, Empty, PageHeader, td, th } from "@/components/ui";
@@ -10,7 +12,8 @@ import { PrintButton } from "./PrintButton";
 export const metadata = { title: "Reorder list" };
 
 export default async function ReorderPage() {
-  const [{ supabase }, items] = await Promise.all([getMe(), getItems()]);
+  const [{ supabase, profile }, items] = await Promise.all([getMe(), getItems()]);
+  if (!can.stock(profile.role)) redirect("/");
   const groups = buildReorder(items, await lastUnitCosts(supabase));
   const total = groups.reduce((s, g) => s + g.lines.reduce((a, l) => a + l.est_cost, 0), 0);
   const count = groups.reduce((s, g) => s + g.lines.length, 0);

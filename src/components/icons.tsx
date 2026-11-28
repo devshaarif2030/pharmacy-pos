@@ -25,3 +25,6 @@ export const IconCross = (p: P) => (
     <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor" />
   </svg>
 );
+export const IconPos = (p: P) => <S {...p} d="M3 5h18v10H3zM7 19h10M12 15v4M7 9h4" />;
+export const IconReceipt = (p: P) => <S {...p} d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" />;
+export const IconCash = (p: P) => <S {...p} d="M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6zM6 10v.01M18 14v.01" />;

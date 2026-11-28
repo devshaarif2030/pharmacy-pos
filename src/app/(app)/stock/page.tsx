@@ -42,7 +42,7 @@ export default async function StockPage({ searchParams }: { searchParams: SP }) 
       <PageHeader
         title="Stock"
         sub={`${num(items.length)} items. On hand counts only batches that have not expired.`}
-        actions={profile.role === "admin" ? <ButtonLink href="/stock/new" variant="primary"><IconPlus className="h-4 w-4" /> Add item</ButtonLink> : undefined}
+        actions={profile.role === "owner" ? <ButtonLink href="/stock/new" variant="primary"><IconPlus className="h-4 w-4" /> Add item</ButtonLink> : undefined}
       />
 
       <Card>
