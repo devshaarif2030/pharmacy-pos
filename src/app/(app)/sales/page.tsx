@@ -2,8 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card, Empty, PageHeader, Segmented, td, th } from "@/components/ui";
 import { getCustomers, getMe, getProfilesMap, getReturnsForDay, getSales } from "@/lib/data";
-import { dateTime, money } from "@/lib/format";
-import { todayISO } from "@/lib/stock/engine";
+import { dateTime, money, storeToday } from "@/lib/format";
 import { can } from "@/lib/types";
 
 export const metadata = { title: "Sales" };
@@ -14,7 +13,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   const { profile } = await getMe();
   if (!can.sell(profile.role)) redirect("/");
   const sp = await searchParams;
-  const today = todayISO();
+  const today = storeToday();
   const day = sp.day && /^\d{4}-\d{2}-\d{2}$/.test(sp.day) ? sp.day : today;
   const q = sp.q?.trim();
   const [sales, returns, people, customers] = await Promise.all([

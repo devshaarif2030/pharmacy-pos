@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCustomers, getItems, getProfilesMap, getSale } from "@/lib/data";
-import { dateTime, money } from "@/lib/format";
+import { dateTime, doctorLabel, money } from "@/lib/format";
 import { AutoPrint } from "./AutoPrint";
 
 export const metadata = { title: "Receipt" };
@@ -39,7 +39,7 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex justify-between"><span>Bill #{sale.bill_no}</span><span>{dateTime(sale.created_at)}</span></div>
       <div>Cashier: {(people.get(sale.user_id)?.full_name ?? "").replace(" (DEMO)", "")}</div>
       {customer && <div>Customer: {customer.name}</div>}
-      {sale.patient_name && <div>Patient: {sale.patient_name} · Dr {sale.doctor_name}</div>}
+      {sale.patient_name && <div>Patient: {sale.patient_name} · {doctorLabel(sale.doctor_name)}</div>}
       <div className="my-2 border-t border-dashed border-black" />
       {[...rows.values()].map((r, i) => (
         <div key={i} className="mb-1">

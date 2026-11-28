@@ -44,3 +44,15 @@ describe("pos cart", () => {
     expect(p).toContain("Only 5 of Syrup in stock");
   });
 });
+
+import { doctorLabel, storeDay, storeDayRange } from "../format";
+describe("store time", () => {
+  it("uses Pakistan time for the day of a bill", () => {
+    expect(storeDay("2026-11-28T20:30:00Z")).toBe("2026-11-29");
+    expect(storeDayRange("2026-11-28")).toEqual({ start: "2026-11-27T19:00:00.000Z", end: "2026-11-28T19:00:00.000Z" });
+  });
+  it("does not repeat Dr", () => {
+    expect(doctorLabel("Dr. Ali")).toBe("Dr. Ali");
+    expect(doctorLabel("Ali")).toBe("Dr Ali");
+  });
+});

@@ -6,7 +6,7 @@ import { UsageChart } from "@/components/UsageChart";
 import { ButtonLink, Card, Empty, IconChip, PageHeader, td, th } from "@/components/ui";
 import { getActiveBatches, getDailyDispensed, getItems, getMe, getMovements, getReceivedSince, getReturnsForDay, getSales } from "@/lib/data";
 import { can } from "@/lib/types";
-import { date, itemLabel, money, num } from "@/lib/format";
+import { date, itemLabel, money, num, storeToday } from "@/lib/format";
 import { daysUntil, expiryBucket, needsReorder, suggestedOrderQty, todayISO, type ExpiryBucket } from "@/lib/stock/engine";
 
 export const metadata = { title: "Dashboard" };
@@ -16,7 +16,7 @@ export default async function Dashboard() {
   const today = todayISO();
   const [, items, batches, recent, daily, received7, sales, returns] = await Promise.all([
     getMe(), getItems(), getActiveBatches(), getMovements({ limit: 6 }), getDailyDispensed(30), getReceivedSince(7),
-    getSales({ day: today }), getReturnsForDay(today),
+    getSales({ day: storeToday() }), getReturnsForDay(storeToday()),
   ]);
   const sold = sales.reduce((s, x) => s + x.total, 0);
   const refunds = returns.reduce((s, r) => s + r.total, 0);

@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { storeDayRange } from "./format";
 import { createClient } from "./supabase/server";
 import type { Batch, Customer, Item, ItemStock, Movement, Profile, Sale, SaleLine, Shift, Supplier } from "./types";
 
@@ -131,8 +132,8 @@ export async function getSales(opts: { day?: string; q?: string; limit?: number 
   const { supabase } = await getMe();
   let q = supabase.from("sales").select("*").order("created_at", { ascending: false }).limit(opts.limit ?? 200);
   if (opts.day) {
-    const start = new Date(opts.day + "T00:00:00Z");
-    q = q.gte("created_at", start.toISOString()).lt("created_at", new Date(start.getTime() + 86_400_000).toISOString());
+    const r = storeDayRange(opts.day);
+    q = q.gte("created_at", r.start).lt("created_at", r.end);
   }
   if (opts.q && /^\d+$/.test(opts.q)) q = q.eq("bill_no", Number(opts.q));
   const { data } = await q;
@@ -143,9 +144,8 @@ export type ReturnRow = { id: string; return_no: number; sale_id: string; create
 
 export async function getReturnsForDay(day: string) {
   const { supabase } = await getMe();
-  const start = new Date(day + "T00:00:00Z");
-  const { data } = await supabase.from("sale_returns").select("*")
-    .gte("created_at", start.toISOString()).lt("created_at", new Date(start.getTime() + 86_400_000).toISOString());
+  const r = storeDayRange(day);
+  const { data } = await supabase.from("sale_returns").select("*").gte("created_at", r.start).lt("created_at", r.end);
   return ((data as ReturnRow[] | null) ?? []).map((r) => ({ ...r, total: Number(r.total) }));
 }
 

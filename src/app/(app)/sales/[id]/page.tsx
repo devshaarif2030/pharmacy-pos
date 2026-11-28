@@ -4,8 +4,8 @@ import { ReturnForm } from "@/components/pos/ReturnForm";
 import { IconPrint } from "@/components/icons";
 import { Card, PageHeader, td, th } from "@/components/ui";
 import { getBatchesByIds, getCustomers, getItems, getMe, getProfilesMap, getSale } from "@/lib/data";
-import { date, dateTime, itemLabel, money } from "@/lib/format";
-import { todayISO } from "@/lib/stock/engine";
+import { date, dateTime, doctorLabel, itemLabel, money, storeDay } from "@/lib/format";
+import { storeToday } from "@/lib/format";
 import { can } from "@/lib/types";
 
 export const metadata = { title: "Bill" };
@@ -20,7 +20,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
   const returned = new Map<number, number>();
   for (const r of returns) for (const x of r.sale_return_lines) returned.set(x.sale_line_id, (returned.get(x.sale_line_id) ?? 0) + x.qty);
   const customer = customers.find((c) => c.id === sale.customer_id);
-  const sameDay = sale.created_at.slice(0, 10) === todayISO();
+  const sameDay = storeDay(sale.created_at) === storeToday();
   const canReturn = can.sell(profile.role) && (sameDay || can.oldReturns(profile.role));
 
   return (
@@ -33,7 +33,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
           <a href={`/receipt/${sale.id}`} target="_blank" className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-medium text-white"><IconPrint className="h-4 w-4" /> Print receipt</a>
         </>}
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <Card>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px]">
@@ -65,7 +65,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
             <div className="flex justify-between pt-2 text-xl font-semibold"><dt>Total</dt><dd>{money(sale.total)}</dd></div>
             <Line k="Paid" v={[sale.paid_cash && `Cash ${money(sale.paid_cash)}`, sale.paid_card && `Card ${money(sale.paid_card)}`, sale.paid_credit && `Udhaar ${money(sale.paid_credit)}`].filter(Boolean).join(" · ") || "Cash"} />
             {sale.cash_received != null && <Line k="Cash received / change" v={`${money(sale.cash_received)} / ${money(sale.cash_received - sale.paid_cash)}`} />}
-            {sale.patient_name && <Line k="Prescription" v={`${sale.patient_name} · Dr ${sale.doctor_name}`} />}
+            {sale.patient_name && <Line k="Prescription" v={`${sale.patient_name} · ${doctorLabel(sale.doctor_name)}`} />}
           </dl>
         </Card>
 
