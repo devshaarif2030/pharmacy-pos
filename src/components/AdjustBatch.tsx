@@ -20,7 +20,7 @@ export function AdjustBatch({ batchId, batchNo, remaining, expired }: { batchId:
       {(pending) => (
         <>
           <input type="hidden" name="batch_id" value={batchId} />
-          <div className="num text-xs text-muted">{batchNo} · {remaining} left</div>
+          <div className="mono text-xs text-muted">{batchNo} · {remaining} left</div>
           <select name="reason" value={reason} onChange={(e) => setReason(e.target.value)} className={input}>
             {ADJUST_REASONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
           </select>

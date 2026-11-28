@@ -10,7 +10,7 @@ export default async function DispensePage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="Dispense" sub="The app picks the batch that expires first, so short-dated stock gets used before it is wasted." />
-      <Card className="p-5"><DispenseForm items={items} batches={batches} initialItem={item} today={todayISO()} /></Card>
+      <Card className="p-7"><DispenseForm items={items} batches={batches} initialItem={item} today={todayISO()} /></Card>
     </>
   );
 }

@@ -1,56 +1,65 @@
 @import "tailwindcss";
 
-/* Design: "dispensary ledger". Warm paper, deep pine ink, mono numbers.
-   Status colours carry meaning everywhere: expired, 30, 60, 90 days, ok. */
+/* Premium, calm, high-contrast. White surfaces, black for emphasis, one green accent.
+   Status colours: expired (red), 30 / 60 / 90 days (orange, amber, olive), ok (green). */
 @theme inline {
-  --font-sans: var(--font-plex-sans);
-  --font-mono: var(--font-plex-mono);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
 
-  --color-paper: #f4f1ea;
-  --color-card: #fffdf8;
-  --color-line: #e3ddd0;
-  --color-ink: #13201c;
-  --color-muted: #5d6a64;
-  --color-pine: #0f2b25;
-  --color-pine-2: #173a32;
-  --color-leaf: #1d7a52;
-  --color-leaf-soft: #dcefe4;
-  --color-mint: #9fe0bd;
+  --color-paper: #f7f7f5;
+  --color-card: #ffffff;
+  --color-line: #ececea;
+  --color-ink: #121410;
+  --color-muted: #6b6b70;
+  --color-pine: #121410;
+  --color-pine-2: #1c1c1f;
+  --color-leaf: #15803d;
+  --color-leaf-soft: #e8f6ec;
+  --color-mint: #fda4af;
+  --color-maroon: #7f1d2d;
+  --color-maroon-soft: #fbecee;
 
-  --color-expired: #b42318;
-  --color-expired-soft: #fbe3df;
-  --color-d30: #c2560c;
-  --color-d30-soft: #fdebd9;
-  --color-d60: #a87a10;
-  --color-d60-soft: #f8efcf;
-  --color-d90: #5f7a1f;
-  --color-d90-soft: #ecf2d8;
+  --color-expired: #dc2626;
+  --color-expired-soft: #fdecec;
+  --color-d30: #ea580c;
+  --color-d30-soft: #fff1e6;
+  --color-d60: #ca8a04;
+  --color-d60-soft: #fdf6dc;
+  --color-d90: #65a30d;
+  --color-d90-soft: #f1f8e3;
 }
 
 html { color-scheme: light; }
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-feature-settings: "ss02";
-}
+body { background: var(--color-card); color: var(--color-ink); letter-spacing: -0.005em; }
 
-.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.display { letter-spacing: -0.03em; font-weight: 300; font-variant-numeric: tabular-nums; }
 
-/* faint ruled-ledger texture for the login panel and empty states */
-.ledger {
-  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgb(255 255 255 / 0.06) 31px 32px);
+/* Dark hero surface with a green glow, used on the dashboard and login */
+.glow {
+  background:
+    radial-gradient(60% 80% at 100% 0%, rgb(159 18 57 / 0.55), transparent 62%),
+    radial-gradient(50% 60% at 0% 100%, rgb(127 29 45 / 0.35), transparent 70%),
+    #0a0a0a;
 }
-
-.demo-stripe {
-  background: repeating-linear-gradient(-45deg, #13201c 0 10px, #1b2d28 10px 20px);
+.glow-page {
+  background:
+    radial-gradient(40% 50% at 15% 100%, rgb(225 29 72 / 0.45), transparent 70%),
+    radial-gradient(45% 55% at 30% 95%, rgb(127 29 45 / 0.75), transparent 75%),
+    radial-gradient(50% 60% at 100% 0%, rgb(127 29 45 / 0.4), transparent 70%),
+    #070707;
 }
+.bar-glow { background: linear-gradient(to top, rgb(127 29 45 / 0.2), #9f1239); }
+.bar-hot { background: linear-gradient(to top, #9f1239, #fda4af); box-shadow: 0 0 26px rgb(251 113 133 / 0.5); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
-@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+.rise { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.grow { transform-origin: bottom; animation: grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+@media (prefers-reduced-motion: reduce) { .rise, .grow { animation: none; } }
 
 @media print {
   .no-print { display: none !important; }
-  body { background: white; }
   .print-full { margin: 0 !important; padding: 0 !important; }
 }

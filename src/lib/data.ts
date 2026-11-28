@@ -74,3 +74,29 @@ export async function getBatchesByIds(ids: string[]) {
   const { data } = await supabase.from("batches").select("*").in("id", ids);
   return new Map(((data as Batch[] | null) ?? []).map((b) => [b.id, b]));
 }
+
+/** Units dispensed per day for the last `days` days (UTC), oldest first. */
+export async function getDailyDispensed(days = 30) {
+  const { supabase } = await getMe();
+  const since = new Date(Date.now() - days * 86_400_000);
+  since.setUTCHours(0, 0, 0, 0);
+  const { data } = await supabase
+    .from("movements").select("qty, created_at").eq("reason", "dispensed")
+    .gte("created_at", since.toISOString()).limit(5000);
+  const byDay = new Map<string, number>();
+  for (const r of (data as { qty: number; created_at: string }[] | null) ?? []) {
+    const d = r.created_at.slice(0, 10);
+    byDay.set(d, (byDay.get(d) ?? 0) - r.qty);
+  }
+  return Array.from({ length: days }, (_, i) => {
+    const d = new Date(since.getTime() + (i + 1) * 86_400_000).toISOString().slice(0, 10);
+    return { day: d, units: byDay.get(d) ?? 0 };
+  });
+}
+
+export async function getReceivedSince(days = 7) {
+  const { supabase } = await getMe();
+  const { count } = await supabase.from("movements").select("id", { count: "exact", head: true })
+    .eq("type", "in").gte("created_at", new Date(Date.now() - days * 86_400_000).toISOString());
+  return count ?? 0;
+}

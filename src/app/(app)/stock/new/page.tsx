@@ -11,7 +11,7 @@ export default async function NewItem() {
   return (
     <>
       <PageHeader title="Add item" sub="Set the reorder point once. The reorder list does the rest." />
-      <Card className="p-5"><ItemForm suppliers={suppliers} categories={[...new Set(items.map((i) => i.category))]} /></Card>
+      <Card className="p-7"><ItemForm suppliers={suppliers} categories={[...new Set(items.map((i) => i.category))]} /></Card>
     </>
   );
 }

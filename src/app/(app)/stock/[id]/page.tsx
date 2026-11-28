@@ -35,7 +35,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <div className="mb-2 text-xs text-muted"><Link href="/stock" className="hover:underline">Stock</Link> / {item.category}</div>
+      <div className="mb-3 text-sm text-muted"><Link href="/stock" className="hover:underline">Stock</Link> / {item.category}</div>
       <PageHeader
         title={itemLabel(item)}
         sub={[item.generic_name, item.form, item.supplier?.name].filter(Boolean).join(" · ")}
@@ -44,10 +44,10 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-line bg-card p-4">
-            <div className="text-xs text-muted">{s.label}</div>
-            <div className="num mt-2 text-xl font-semibold">{s.value}</div>
-            <div className="mt-0.5 text-xs text-muted">{s.sub}</div>
+          <div key={s.label} className="rounded-3xl border border-line bg-card p-6">
+            <div className="text-[15px] font-medium text-ink/80">{s.label}</div>
+            <div className="display mt-4 text-[36px] leading-none">{s.value}</div>
+            <div className="mt-4 text-sm text-muted">{s.sub}</div>
           </div>
         ))}
       </div>
@@ -58,15 +58,15 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px]">
-              <thead><tr className="border-b border-line"><th className={th}>Batch</th><th className={th}>Expiry</th><th className={`${th} text-right`}>Left</th><th className={`${th} text-right`}>Unit cost</th><th className={th}>Supplier</th><th className={th}>Received</th><th className={th} /></tr></thead>
+              <thead><tr className="border-y border-line bg-paper/50"><th className={th}>Batch</th><th className={th}>Expiry</th><th className={`${th} text-right`}>Left</th><th className={`${th} text-right`}>Unit cost</th><th className={th}>Supplier</th><th className={th}>Received</th><th className={th} /></tr></thead>
               <tbody>
                 {inStock.map((b) => {
                   const expired = daysUntil(b.expiry_date, today) <= 0;
                   return (
-                    <tr key={b.id} className={`border-b border-line/70 align-top last:border-0 ${expired ? "bg-expired-soft/40" : ""}`}>
+                    <tr key={b.id} className={`border-b border-line align-top last:border-0 ${expired ? "bg-expired-soft/40" : ""}`}>
                       <td className={td}>
-                        <div className="num font-medium">{b.batch_no}</div>
-                        {firstUsable?.id === b.id && <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-leaf">Use next</div>}
+                        <div className="mono font-medium">{b.batch_no}</div>
+                        {firstUsable?.id === b.id && <div className="mt-0.5 inline-flex rounded-full bg-maroon-soft px-2 py-0.5 text-[11px] font-medium text-maroon">Use next</div>}
                       </td>
                       <td className={td}><ExpiryChip expiry={b.expiry_date} today={today} /><div className="num mt-0.5 text-xs text-muted">{date(b.expiry_date)}</div></td>
                       <td className={`${td} num text-right font-semibold`}>{num(b.qty_remaining)}<span className="font-normal text-muted"> / {num(b.qty_received)}</span></td>
@@ -85,7 +85,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
 
       {profile.role === "admin" && (
         <Card className="mt-6" title="Item settings (admin)">
-          <div className="p-5"><ItemForm item={item} suppliers={suppliers} categories={[...new Set(items.map((i) => i.category))]} /></div>
+          <div className="px-7 pb-7"><ItemForm item={item} suppliers={suppliers} categories={[...new Set(items.map((i) => i.category))]} /></div>
         </Card>
       )}
 

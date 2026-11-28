@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ExpiryChip, LowChip } from "@/components/Status";
 import { IconPlus, IconSearch } from "@/components/icons";
-import { ButtonLink, Card, Empty, input, PageHeader, td, th } from "@/components/ui";
+import { ButtonLink, Card, Empty, input, PageHeader, Segmented, td, th } from "@/components/ui";
 import { getItems, getMe } from "@/lib/data";
 import { date, itemLabel, money, num } from "@/lib/format";
 import { daysOfCover, expiryBucket, needsReorder, todayISO } from "@/lib/stock/engine";
@@ -46,23 +46,19 @@ export default async function StockPage({ searchParams }: { searchParams: SP }) 
       />
 
       <Card>
-        <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
-          <div className="flex gap-1 rounded-lg bg-paper p-1">
-            {tabs.map((t) => (
-              <Link key={t.v} href={qs({ show: t.v })} className={`rounded-md px-3 py-1.5 text-xs font-medium ${show === t.v ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"}`}>{t.label}</Link>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-3 px-7 py-5">
+          <Segmented items={tabs.map((t) => ({ href: qs({ show: t.v }), label: t.label, active: show === t.v }))} />
           <form className="flex w-full flex-wrap gap-2 xl:ml-auto xl:w-auto" action="/stock">
             <input type="hidden" name="show" value={show} />
             <div className="relative min-w-48 flex-1">
-              <IconSearch className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted" />
-              <input name="q" defaultValue={q} placeholder="Search name or generic" className={`${input} pl-8`} />
+              <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input name="q" defaultValue={q} placeholder="Search name or generic" className={`${input} pl-10`} />
             </div>
             <select name="cat" defaultValue={cat} className={`${input} w-auto`}>
               <option value="">All categories</option>
               {cats.map((c) => <option key={c}>{c}</option>)}
             </select>
-            <button className="rounded-lg border border-line px-3 text-sm hover:bg-paper">Filter</button>
+            <button className="h-11 rounded-full bg-ink px-5 text-sm font-medium text-white">Filter</button>
           </form>
         </div>
 
@@ -72,7 +68,7 @@ export default async function StockPage({ searchParams }: { searchParams: SP }) 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px]">
               <thead>
-                <tr className="border-b border-line">
+                <tr className="border-y border-line bg-paper/50">
                   <th className={th}>Item</th><th className={th}>Category</th><th className={`${th} text-right`}>On hand</th>
                   <th className={`${th} text-right`}>Reorder at</th><th className={`${th} text-right`}>Cover</th><th className={th}>Next expiry</th><th className={`${th} text-right`}>Value</th>
                 </tr>
@@ -81,14 +77,14 @@ export default async function StockPage({ searchParams }: { searchParams: SP }) 
                 {rows.map((i) => {
                   const cover = daysOfCover(i.on_hand, i.used_30d);
                   return (
-                    <tr key={i.id} className="border-b border-line/70 last:border-0 hover:bg-paper/60">
+                    <tr key={i.id} className="border-b border-line last:border-0 hover:bg-paper/50">
                       <td className={td}>
                         <Link href={`/stock/${i.id}`} className="font-medium hover:underline">{itemLabel(i)}</Link>
                         <div className="text-xs capitalize text-muted">{i.form}{i.generic_name && i.generic_name !== i.name ? ` · ${i.generic_name}` : ""}</div>
                       </td>
                       <td className={`${td} text-muted`}>{i.category}</td>
                       <td className={`${td} text-right`}>
-                        <div className="num font-semibold">{num(i.on_hand)}</div>
+                        <div className={`num font-medium ${i.on_hand === 0 ? "text-expired" : ""}`}>{num(i.on_hand)}</div>
                         <div className="text-xs text-muted">{i.unit}s</div>
                       </td>
                       <td className={`${td} num text-right text-muted`}>{num(i.reorder_point)}</td>

@@ -28,7 +28,7 @@ export function DispenseForm({ items, batches, initialItem, today }: { items: It
             <Field label={`Quantity${item ? ` (${item.unit}s)` : ""}`}>
               <input name="qty" type="number" min={1} required value={qty} onChange={(e) => setQty(e.target.value)} className={`${input} num text-lg`} />
             </Field>
-            <details className="rounded-lg border border-line bg-paper/50 px-4 py-3 text-sm" open={Boolean(override)}>
+            <details className="rounded-2xl border border-line px-4 py-3 text-sm" open={Boolean(override)}>
               <summary className="cursor-pointer text-muted">Pick a batch yourself (needs a reason)</summary>
               <div className="mt-3 space-y-3">
                 <select name="batch_id" value={override} onChange={(e) => setOverride(e.target.value)} className={input}>
@@ -38,13 +38,13 @@ export function DispenseForm({ items, batches, initialItem, today }: { items: It
                 <input name="note" required={Boolean(override)} placeholder={override ? "Reason, e.g. patient brought the box back" : "Note (optional)"} className={input} />
               </div>
             </details>
-            <button className={`${btn.primary} w-full py-3`} disabled={pending || !plan || plan.shortBy > 0}>
+            <button className={`${btn.primary} h-12 w-full`} disabled={pending || !plan || plan.shortBy > 0}>
               {pending ? "Saving…" : "Dispense"}
             </button>
           </div>
 
-          <div className="rounded-xl border border-dashed border-line bg-paper/40 p-5">
-            <div className="text-xs font-semibold uppercase tracking-wide text-muted">Take from</div>
+          <div className="rounded-3xl bg-paper/70 p-6">
+            <div className="text-[15px] font-medium">Take from</div>
             {!item ? (
               <p className="mt-3 text-sm text-muted">Choose an item to see which batch to pick.</p>
             ) : usable.length === 0 ? (
@@ -55,15 +55,15 @@ export function DispenseForm({ items, batches, initialItem, today }: { items: It
               <>
                 <ol className="mt-3 space-y-2">
                   {plan.picks.map((p, i) => (
-                    <li key={p.batch_id} className="flex items-center justify-between rounded-lg bg-card px-3 py-2.5 shadow-[0_1px_0_var(--color-line)]">
+                    <li key={p.batch_id} className="flex items-center justify-between rounded-2xl border border-line bg-card px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="num grid h-6 w-6 place-items-center rounded-full bg-pine text-xs text-mint">{i + 1}</span>
+                        <span className="num grid h-7 w-7 place-items-center rounded-full bg-ink text-xs text-white">{i + 1}</span>
                         <div>
-                          <div className="num text-sm font-medium">{p.batch_no}</div>
+                          <div className="mono text-sm font-medium">{p.batch_no}</div>
                           <div className="mt-0.5 flex items-center gap-2 text-xs text-muted"><ExpiryChip expiry={p.expiry_date} today={today} /> {date(p.expiry_date)}</div>
                         </div>
                       </div>
-                      <div className="num text-lg font-semibold">{p.qty}</div>
+                      <div className="display text-2xl">{p.qty}</div>
                     </li>
                   ))}
                 </ol>

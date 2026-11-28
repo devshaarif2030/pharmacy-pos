@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MovementList } from "@/components/MovementList";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, Segmented } from "@/components/ui";
 import { getMovements } from "@/lib/data";
 import { num } from "@/lib/format";
 
@@ -25,20 +25,16 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader title="Activity log" sub="Every stock change, who made it and when. Entries are never edited or deleted." />
       <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
-          <div className="flex gap-1 rounded-lg bg-paper p-1">
-            {tabs.map(([v, l]) => (
-              <Link key={v} href={href({ type: v })} className={`rounded-md px-3 py-1.5 text-xs font-medium ${t === v ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"}`}>{l}</Link>
-            ))}
-          </div>
-          <span className="num text-xs text-muted">{num(count)} entries</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-7 py-5">
+          <Segmented items={tabs.map(([v, l]) => ({ href: href({ type: v }), label: l, active: t === v }))} />
+          <span className="num text-sm text-muted">{num(count)} entries</span>
         </div>
         <MovementList rows={rows} />
         {pages > 1 && (
-          <div className="flex items-center justify-between border-t border-line px-5 py-3 text-sm">
-            {p > 1 ? <Link href={href({ page: p - 1 })} className="text-leaf hover:underline">← Newer</Link> : <span />}
+          <div className="flex items-center justify-between border-t border-line px-7 py-4 text-sm">
+            {p > 1 ? <Link href={href({ page: p - 1 })} className="font-medium hover:underline">← Newer</Link> : <span />}
             <span className="num text-xs text-muted">Page {p} of {pages}</span>
-            {p < pages ? <Link href={href({ page: p + 1 })} className="text-leaf hover:underline">Older →</Link> : <span />}
+            {p < pages ? <Link href={href({ page: p + 1 })} className="font-medium hover:underline">Older →</Link> : <span />}
           </div>
         )}
       </Card>
