@@ -28,7 +28,7 @@ export function Nav({ reorderCount, role }: { reorderCount: number; role: Role }
     if (nav && on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   }, [path]);
   return (
-    <nav ref={ref} className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-[#ece7de] p-1 [scrollbar-width:none]">
+    <nav ref={ref} className="relative flex max-w-full gap-1 overflow-x-auto rounded-full bg-[#ece7de] p-1 [scrollbar-width:none]">
       {links.filter((l) => !l.show || l.show(role)).map(({ href, label }) => {
         const active = href === "/" ? path === "/" : path.startsWith(href);
         return (
