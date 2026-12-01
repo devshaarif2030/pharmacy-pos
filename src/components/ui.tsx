@@ -54,9 +54,9 @@ export function ButtonLink({ href, children, variant = "ghost" }: { href: string
 
 export function Segmented({ items }: { items: { href: string; label: string; active: boolean }[] }) {
   return (
-    <div className="inline-flex rounded-full border border-line bg-card p-1">
+    <div className="inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-card p-1 [scrollbar-width:none]">
       {items.map((t) => (
-        <Link key={t.href + t.label} href={t.href} className={`rounded-full px-4 py-1.5 text-sm transition ${t.active ? "bg-ink font-medium text-white" : "text-muted hover:text-ink"}`}>{t.label}</Link>
+        <Link key={t.href + t.label} href={t.href} className={`shrink-0 whitespace-nowrap rounded-full px-3.5 sm:px-4 py-1.5 text-sm transition ${t.active ? "bg-ink font-medium text-white" : "text-muted hover:text-ink"}`}>{t.label}</Link>
       ))}
     </div>
   );
