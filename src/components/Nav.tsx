@@ -36,7 +36,7 @@ export function Nav({ reorderCount, role }: { reorderCount: number; role: Role }
             key={href}
             href={href}
             data-active={active || undefined}
-            className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+            className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium xl:px-3.5 2xl:px-4 transition-colors ${
               active ? "bg-ink text-white" : "text-ink/70 hover:bg-white/70 hover:text-ink"
             }`}
           >

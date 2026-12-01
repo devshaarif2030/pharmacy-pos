@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/login/actions";
 import { IconLogout, IconSearch } from "@/components/icons";
@@ -48,17 +49,18 @@ async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh">
       <header className="no-print sticky top-0 z-30 border-b border-line bg-[#fbf9f5]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3.5 lg:px-10">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-5 gap-y-3 px-5 py-3.5 lg:px-10 xl:flex-nowrap">
           <Logo />
-          <div className="order-last w-full xl:order-none xl:w-auto"><Nav reorderCount={reorderCount} role={profile.role} /></div>
-          <div className="ml-auto flex items-center gap-3">
-            <form action="/stock" className="relative hidden md:block">
+          <div className="order-last w-full xl:order-none xl:w-auto xl:min-w-0"><Nav reorderCount={reorderCount} role={profile.role} /></div>
+          <div className="ml-auto flex shrink-0 items-center gap-2.5">
+            <Link href="/stock" aria-label="Search items" title="Search items" className="hidden h-9 w-9 place-items-center rounded-full border border-line bg-card text-muted hover:text-ink md:grid 2xl:hidden"><IconSearch className="h-4 w-4" /></Link>
+            <form action="/stock" className="relative hidden 2xl:block">
               <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-              <input name="q" placeholder="Search items" className="h-10 w-52 rounded-full border border-line bg-card pl-10 pr-4 text-sm outline-none placeholder:text-muted/70 focus:border-ink/30 2xl:w-64" />
+              <input name="q" placeholder="Search items" className="h-10 w-52 rounded-full border border-line bg-card pl-10 pr-4 text-sm outline-none placeholder:text-muted/70 focus:border-ink/30" />
             </form>
             <div className="flex items-center gap-2.5">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-xs font-semibold text-white">{initials}</span>
-              <div className="hidden leading-tight sm:block">
+              <div className="hidden leading-tight sm:block xl:hidden 2xl:block">
                 <div className="text-sm font-medium">{name}</div>
                 <div className="text-[11px] text-muted">{ROLE_LABEL[profile.role] ?? profile.role}</div>
               </div>
