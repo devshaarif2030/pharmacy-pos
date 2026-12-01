@@ -6,6 +6,8 @@ Point of sale and stock for a medical store: counter billing, receipts, returns,
 
 ![POS](docs/01-pos.jpg)
 
+![Dashboard](docs/04-dashboard.jpg)
+
 ## The problem
 
 A neighbourhood medical store sells by the box, the strip and the single tablet. Most small stores run on a register book, a basic billing app that does not know batches, or a heavy ERP built for chains. The result: expired strips are found on the shelf too late, the cashier gives a discount nobody approved, cash in the drawer does not match at night, and reordering happens when the shelf is already empty.

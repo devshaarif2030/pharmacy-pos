@@ -34,3 +34,17 @@ export const doctorLabel = (name: string | null) => (name ? (/^dr\.?\s/i.test(na
 
 export const itemLabel = (i: { name: string; strength: string | null; form: string }) =>
   [i.name, i.strength].filter(Boolean).join(" ");
+
+export const CURRENCY = currency;
+
+/** Hour of day (0 to 23) of an instant in store time. */
+export const storeHour = (iso: string) =>
+  Number(new Intl.DateTimeFormat("en-GB", { timeZone: STORE_TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date(iso)));
+
+/** Hour and minute of an instant in store time. */
+export const storeTime = (iso: string | Date) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: STORE_TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+
+/** Long date like "Sunday, 29 November 2026" in store time. */
+export const longDate = (d: Date) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: STORE_TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);

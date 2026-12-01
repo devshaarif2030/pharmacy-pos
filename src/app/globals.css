@@ -6,11 +6,12 @@
   --font-sans: var(--font-geist);
   --font-mono: var(--font-geist-mono);
 
-  --color-paper: #f7f7f5;
+  --color-paper: #f3efe8;
+  --color-canvas: #f5f2ec;
   --color-card: #ffffff;
-  --color-line: #ececea;
+  --color-line: #e8e3da;
   --color-ink: #121410;
-  --color-muted: #6b6b70;
+  --color-muted: #6f6d66;
   --color-pine: #121410;
   --color-pine-2: #1c1c1f;
   --color-leaf: #15803d;
@@ -18,6 +19,11 @@
   --color-mint: #fda4af;
   --color-maroon: #7f1d2d;
   --color-maroon-soft: #fbecee;
+  --color-maroon-2: #a3354a;
+  --color-rose: #e6aab4;
+  --color-rose-soft: #f3d9dd;
+  --color-amber: #b86b12;
+  --color-amber-soft: #fbefd9;
 
   --color-expired: #dc2626;
   --color-expired-soft: #fdecec;
@@ -30,7 +36,7 @@
 }
 
 html { color-scheme: light; }
-body { background: var(--color-card); color: var(--color-ink); letter-spacing: -0.005em; }
+body { background: var(--color-canvas); color: var(--color-ink); letter-spacing: -0.005em; }
 
 .num { font-variant-numeric: tabular-nums; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
