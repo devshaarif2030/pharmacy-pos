@@ -9,7 +9,7 @@ import { can, ROLE_LABEL } from "@/lib/types";
 
 export const metadata = { title: "Dashboard" };
 
-const card = "rounded-[20px] border border-line bg-card px-6 py-[22px] shadow-[0_1px_2px_rgb(20_18_10/0.03)]";
+const card = "min-w-0 rounded-[20px] border border-line bg-card px-6 py-[22px] shadow-[0_1px_2px_rgb(20_18_10/0.03)]";
 const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 const usd0 = (n: number) => money(n).replace(/\.00$/, "");
 
@@ -204,11 +204,11 @@ export default async function Dashboard() {
       {/* Tables */}
       <div className="mt-[18px] grid gap-[18px] xl:grid-cols-[1.15fr_1fr]">
         <section className={card}>
-          <Head title="Reorder now" sub={`${num(reorder.length)} items at or below reorder point · most urgent first`} action={can.stock(profile.role) ? <Link href="/reorder" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-maroon hover:underline">Reorder list <IconArrow className="h-3.5 w-3.5" /></Link> : undefined} />
+          <Head title="Reorder now" sub={`${num(reorder.length)} items at or below reorder point · most urgent first`} action={can.stock(profile.role) ? <Link href="/reorder" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[12.5px] font-medium text-maroon hover:underline">Reorder list <IconArrow className="h-3.5 w-3.5" /></Link> : undefined} />
           {reorder.length === 0 ? <Empty>Every item is above its reorder point.</Empty> : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] text-[13.5px]">
-                <thead><tr><Th>Item</Th><Th>Stock level</Th><Th right>On hand</Th><Th right>Reorder at</Th><Th right>Used 30d</Th></tr></thead>
+              <table className="w-full text-[13.5px]">
+                <thead><tr><Th>Item</Th><Th hide>Stock level</Th><Th right>On hand</Th><Th right hide>Reorder at</Th><Th right>Used 30d</Th></tr></thead>
                 <tbody>
                   {reorder.slice(0, 6).map((i) => {
                     const p = i.on_hand / Math.max(1, i.reorder_point);
@@ -216,14 +216,14 @@ export default async function Dashboard() {
                     return (
                       <tr key={i.id} className="border-t border-[#f0ebe3]">
                         <td className="py-3"><Link href={`/stock/${i.id}`} className="font-medium hover:underline">{itemLabel(i)}</Link><div className="mt-0.5 text-[11.5px] capitalize text-muted">{i.form}</div></td>
-                        <td className="py-3">
+                        <td className="hidden py-3 sm:table-cell">
                           <div className="flex items-center gap-2.5">
                             <div className="h-1.5 w-28 overflow-hidden rounded-full bg-[#f2ede5]"><div className="h-full rounded-full" style={{ width: `${Math.max(2, Math.min(100, p * 100))}%`, background: col }} /></div>
                             {i.on_hand === 0 ? <span className="rounded-full bg-expired-soft px-2 py-0.5 text-[11px] font-semibold text-[#c0362c]">Out</span> : <span className="num text-[11.5px] text-muted">{Math.round(p * 100)}%</span>}
                           </div>
                         </td>
-                        <td className="num py-3 text-right font-semibold" style={{ color: i.on_hand === 0 ? "#c0362c" : undefined }}>{num(i.on_hand)}</td>
-                        <td className="num py-3 text-right">{num(i.reorder_point)}</td>
+                        <td className="num py-3 pl-3 text-right font-semibold" style={{ color: i.on_hand === 0 ? "#c0362c" : undefined }}>{num(i.on_hand)}</td>
+                        <td className="num hidden py-3 text-right sm:table-cell">{num(i.reorder_point)}</td>
                         <td className="num py-3 text-right">{num(i.used_30d ?? 0)}</td>
                       </tr>
                     );
@@ -237,8 +237,8 @@ export default async function Dashboard() {
           <Head title="Act now" sub="Expired or expiring within 30 days" action={<span className="num rounded-full bg-paper px-2.5 py-0.5 text-xs font-semibold">{actNow.length}</span>} />
           {actNow.length === 0 ? <Empty>Nothing expired or close to expiry.</Empty> : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[420px] text-[13.5px]">
-                <thead><tr><Th>Batch</Th><Th>Expiry</Th><Th right>Qty</Th><Th right>Value</Th></tr></thead>
+              <table className="w-full text-[13.5px]">
+                <thead><tr><Th>Batch</Th><Th>Expiry</Th><Th right hide>Qty</Th><Th right>Value</Th></tr></thead>
                 <tbody>
                   {actNow.slice(0, 8).map((b) => {
                     const it = byId.get(b.item_id);
@@ -250,8 +250,8 @@ export default async function Dashboard() {
                         <td className="py-3">{d <= 0
                           ? <span className="whitespace-nowrap rounded-full bg-expired-soft px-2 py-0.5 text-[11px] font-semibold text-[#c0362c]">Expired {short}</span>
                           : <span className="whitespace-nowrap rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-semibold text-amber">{short} · {d}d</span>}</td>
-                        <td className="num py-3 text-right">{num(b.qty_remaining)}</td>
-                        <td className="num py-3 text-right font-semibold">{money(b.qty_remaining * b.unit_cost)}</td>
+                        <td className="num hidden py-3 text-right sm:table-cell">{num(b.qty_remaining)}</td>
+                        <td className="num py-3 pl-3 text-right font-semibold">{money(b.qty_remaining * b.unit_cost)}</td>
                       </tr>
                     );
                   })}
@@ -287,6 +287,6 @@ function Stat({ k, v }: { k: string; v: string }) {
   return <div className="rounded-xl bg-paper px-4 py-3"><div className="text-xs text-muted">{k}</div><div className="num mt-1 text-2xl font-semibold tracking-tight">{v}</div></div>;
 }
 
-function Th({ children, right }: { children: React.ReactNode; right?: boolean }) {
-  return <th className={`pb-2.5 text-[11.5px] font-medium uppercase tracking-[0.05em] text-muted ${right ? "text-right" : "text-left"}`}>{children}</th>;
+function Th({ children, right, hide }: { children: React.ReactNode; right?: boolean; hide?: boolean }) {
+  return <th className={`${hide ? "hidden sm:table-cell " : ""}pb-2.5 text-[11.5px] font-medium uppercase tracking-[0.05em] text-muted ${right ? "pl-3 text-right" : "text-left"}`}>{children}</th>;
 }
