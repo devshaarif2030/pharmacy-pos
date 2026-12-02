@@ -62,7 +62,7 @@ The rules live in Postgres, not only in the UI:
 
 ## Run it yourself
 
-1. Create a Supabase project. In the SQL editor run the files in `supabase/migrations/` in order (`0001` to `0008`, skipping `0003` if you do not want demo data).
+1. Create a Supabase project. In the SQL editor run the files in `supabase/migrations/` in order (`0001` to `0010`, skipping `0003` if you do not want demo data).
 2. Optional demo data: run `supabase/demo-users.sql` (set a password first), then `0003_demo_data.sql`, `0007_store_pricing.sql` and `select public.reset_demo();`.
 3. Copy `.env.example` to `.env.local` and fill in your Supabase URL and publishable key (and `DEMO_PASSWORD` if you use the demo accounts).
 4. Install and run:
@@ -72,6 +72,8 @@ npm install
 npm run dev      # http://localhost:3000
 npm test         # cart and stock engine tests
 ```
+
+On Vercel, `vercel.json` runs a daily cron on `/api/keepalive`. It makes one tiny read so a free Supabase project is not paused for inactivity.
 
 No secrets are committed. The publishable key is safe in the browser because RLS protects the data.
 
