@@ -2,7 +2,7 @@
 
 Point of sale and stock for a medical store: counter billing, receipts, returns, cash shifts, and batch and expiry tracking with FEFO, so the box that expires first is sold first.
 
-**Live demo:** https://devshaarif-pharmacy-pos.vercel.app (pick a role, no sign-up. Demo data only, resets every night.)
+**Live demo:** https://devshaarif-pharmacy-pos.vercel.app (pick a role, no sign-up. Demo data only, resets every night, then fresh fictional bills are added through the day.)
 
 ![POS](docs/01-pos.jpg)
 
@@ -62,7 +62,7 @@ The rules live in Postgres, not only in the UI:
 
 ## Run it yourself
 
-1. Create a Supabase project. In the SQL editor run the files in `supabase/migrations/` in order (`0001` to `0010`, skipping `0003` if you do not want demo data).
+1. Create a Supabase project. In the SQL editor run the files in `supabase/migrations/` in order (`0001` to `0011`, skipping `0003` if you do not want demo data).
 2. Optional demo data: run `supabase/demo-users.sql` (set a password first), then `0003_demo_data.sql`, `0007_store_pricing.sql` and `select public.reset_demo();`.
 3. Copy `.env.example` to `.env.local` and fill in your Supabase URL and publishable key (and `DEMO_PASSWORD` if you use the demo accounts).
 4. Install and run:
@@ -74,6 +74,8 @@ npm test         # cart and stock engine tests
 ```
 
 On Vercel, `vercel.json` runs a daily cron on `/api/keepalive`. It makes one tiny read so a free Supabase project is not paused for inactivity.
+
+`0011_daily_demo_bills.sql` uses pg_cron so the demo never looks empty: after the 03:00 UTC reset it rings up 6 fictional bills as the demo cashier, then 2 more every hour until 20:50 UTC. Skip it for a real store.
 
 No secrets are committed. The publishable key is safe in the browser because RLS protects the data.
 
